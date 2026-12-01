@@ -18,6 +18,8 @@ Control Plane has one Terraform provider, `controlplane-com/cpln`. The Pulumi pr
 
 Pick one owner per resource. A resource managed by Terraform and also edited via console or `cpln apply` shows permanent drift — every `terraform apply` reverts the out-of-band change.
 
+Terraform's provider stamps the tag `cpln/managedByTerraform: "true"` on every resource it creates or updates, with `cpln/terraformProviderVersion`; Pulumi's provider is built on it and stamps the same tags. `get_resource` says so when it reads one. Before changing such a resource outside the code, tell the user the next `terraform apply` or `pulumi up` reverts the change, and offer the change for their code instead (`export_terraform` with the changed `manifest` gives the HCL, dry-run validated). Go ahead only on their explicit yes.
+
 ## Provider setup and authentication
 
 ```hcl
