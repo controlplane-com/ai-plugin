@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-02
+
+### Added
+
+- `sandbox` skill: run code in an isolated sandbox session with `run_session`, and create dev sandboxes (cloud IDEs) and worker sandboxes with `deploy_sandbox`.
+
+### Changed
+
+- Skills use the tools the Control Plane MCP server added on 2026-12-01: `create-app` and `image` read a repository with `get_repository_files` before deploying it, and `create-app`, `autoscaling-capacity`, and `org-management` answer cost questions with `get_pricing`.
+- `autoscaling-capacity`, `workload`, and `workload-troubleshooting` recommend `scaleToZeroDelay: 30` and `timeoutSeconds: 60` with scale to zero, so the first request after a sleep does not time out.
+- `autoscaling-capacity` says CPU and memory bill at the larger of the reservation and actual use, and `ipset-load-balancing` says how direct and dedicated load balancers bill.
+- `create-app` and the core rules use the org's only GVC when the user names none, ask when there are several, and fit the GVC to the locations the user names.
+- Skills cover new tool options: route `sessionAffinity` (`domain`), `add_database` `tier` for HA and multi-location databases (`template-catalog`), and `authConfig.allowedProviders` (`org-management`).
+- `iac-terraform-pulumi`: before changing a resource that Terraform or Pulumi manages, the model says the next apply reverts the change and offers it for the user's code.
+- `mk8s-byok`: adding a location to a GVC that holds a VM or a volume set waits for the user to choose separate copies of that data (`allowDataSplit: true`).
+- `setup-cloud-access`: the Azure connector needs a Flex Consumption region, and GCP bindings leave `condition` off.
+
+### Fixed
+
+- `domain`: the model copies each DNS record value from `status.dnsConfig` instead of writing a target hostname itself.
+
 ## [2.5.1] - 2026-10-29
 
 ### Changed
