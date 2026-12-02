@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-02
+
 ### Added
 
 - `get_repository_files` lists a GitHub or GitLab repository's files with its root README, and reads up to 40 files, so a deploy can be planned before `deploy_app` or `build_image` builds it. A private repository is read through the org's git connection, and the tool returns the one-time link when there is none. It is in the default `core` profile.
