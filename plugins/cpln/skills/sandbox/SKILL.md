@@ -16,7 +16,7 @@ A sandbox is a workload in the org's **sandbox GVC**, which runs in one location
 
 ## The identity is the access
 
-Code in a session runs with the access of the **identity** it was started with: its cloud access (AWS, GCP, Azure through Universal Cloud Identity) and its outbound rules apply, and nothing else does. That is what makes it safe to run code the AI wrote.
+Code in a session runs with the access of the **identity** it was started with: its cloud access (AWS, GCP, Azure through Universal Cloud Identity) and its outbound rules apply, and nothing else does.
 
 - The identity must exist **in the sandbox GVC**: create it there with `create_identity`, then give it cloud access with `grant_cloud_access`. An identity in another GVC cannot be used.
 - Use only an identity the user named. Never pick one: the identity decides what the code can reach.

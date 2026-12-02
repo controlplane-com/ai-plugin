@@ -10,38 +10,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
-- `get_repository_files` lists a GitHub or GitLab repository's files with its root README, and reads up to 40 files, so a deploy can be planned before `deploy_app` or `build_image` builds it. A private repository is read through the org's git connection, and the tool returns the one-time link when there is none. It is in the default `core` profile.
-- `get_pricing` answers what Control Plane costs when the user asks: the list price table, a monthly estimate for the CPU, memory, replicas, locations, volumes, egress, load balancers, snapshots, and logs, metrics, and traces storage given, and with `spend: true` the org's charges this month and billing's projected month total at its account's own rates. It is in the default `core` profile, which now advertises 51 tools. The `create-app`, `autoscaling-capacity`, and `org-management` skills point to it, and the `autoscaling-capacity` skill states that CPU and memory bill at the larger of the reservation and actual use.
-- `delete_resource` takes `names` to delete up to 50 resources of one kind and scope in one call. Each name is reported deleted or not deleted, with the reason, and a name that is invalid for the kind refuses the whole call before anything is deleted.
-- `run_session` runs code in an isolated sandbox session with the access of the identity the user names, with optional outbound rules, a named worker, an image, and a preview link. `deploy_sandbox` creates, changes, starts, and stops dev sandboxes (cloud IDEs, linking to the IDE and terminal) and worker sandboxes. Both are in the default `core` profile, which now advertises 53 tools, and the new `sandbox` skill covers them.
-- `get_billing` reads the org's billing account: whether it is enabled and how it pays, whether a payment method is on file (never its details), the monthly spend alert, and the last months' invoices with their totals and status. `set_spend_alert` sets the account's monthly spend alert. `get_billing` is on the `readonly` and `full` profiles, and `set_spend_alert` on `full`.
-- `add_database` takes `tier`: `"ha"` runs PostgreSQL (`postgres-highly-available`), MongoDB (a 3 member `mongodb-cluster`), or Redis (3 Redis and 3 Sentinel) with failover in one location, and `"multi-location"` with 2 to 5 `locations` runs one PostgreSQL or MongoDB member in each, in a GVC of its own. Redis across locations goes through the `redis-multi-location` template. The `template-catalog` skill, `browse_templates`, and `plan_app` send these requests to `add_database`.
-- `add_database` stores the whole connection string under the key `url` of a new database's credentials secret, and its result names it for an app that reads one connection string: `DATABASE_URL` for PostgreSQL, MySQL, and MariaDB, `MONGODB_URI` for MongoDB, and `REDIS_URL` for Redis. Redis on tier `ha` gets none, since its clients find the primary through Sentinel, and a database created earlier keeps its secret as it is. `rotate_secret` tells the user to put the new password in `url` too.
-- Routes in `create_domain` and `update_domain` take `sessionAffinity`: `{canary: {cookie}}` keeps a client on the primary or the canary that first served it while a canary is active. The `domain` skill covers it.
-- `update_org` takes `authConfig.allowedProviders` to limit sign in to any of Google, Microsoft, GitHub, and email; it cannot be combined with `samlOnly` or `domainAutoMembers`. The `org-management` skill covers it.
-- `list_resources` lists workloads, identities, or volume sets across every GVC of the org in one call when `gvc` is left out, naming each row's GVC.
-- A client that holds a tool call longer than 60 seconds can append `?maxWait=N` (1 to 240) to the MCP URL: every tool that waits then waits up to N seconds and returns as soon as the work is ready or has failed. Without it, a call waits at most 45 seconds.
+- `sandbox` skill: run code in an isolated sandbox session with `run_session`, and create dev sandboxes (cloud IDEs) and worker sandboxes with `deploy_sandbox`.
 
 ### Changed
 
-- `list_resources`, `get_resource`, and `delete_resource` take the kinds `session` and `sandboximage`, and `update_workload` refuses sandboxes, which only `deploy_sandbox` changes.
-- The `create-app` and `image` skills read a repository with `get_repository_files` before deploying it.
-- The `domain` skill's CNAME example uses the production endpoint domain, and the skill tells the model to copy each record value from `status.dnsConfig` rather than write a target hostname itself. The earlier example showed the test environment's `t.cpln.app`, which a model passed to a production user.
-- The official MCP registry lists the server as `com.controlplane/mcp`, with the Control Plane icon, replacing `io.cpln/control-plane`.
-- The `ipset-load-balancing` skill states how direct and dedicated load balancers are billed: at the dedicated load balancer rate, once per GVC in each location.
-- When a call turns scale to zero on, `create_workload` and `update_workload` fill in the recommended `scaleToZeroDelay: 30`, `timeoutSeconds: 60`, and on serverless `metric: concurrency`, so the first request after a sleep no longer times out while a replica starts. The `autoscaling-capacity`, `workload`, and `workload-troubleshooting` skills teach the same settings.
-- `deploy_app` without `gvc` uses the org's only GVC, or the one a job made for apps, without remarking on it, and asks when there are several. `locations` sets where the app runs: a GVC holding no other workload changes to fit, and one holding others keeps its locations, so a new app gets a GVC named after it. `locationMode: "add"` runs the app there as well as where its GVC runs now. A change that would take locations from other workloads or split their data is refused. The `create-app` skill and the core rules say the same.
-- Tools that wait for workloads (`list_deployments`, `deploy_app`, `add_database`, `restart_workload`, `rollback_workload`, `promote_workload`, `rotate_secret`, `get_installed_template`, and `deploy_sandbox`) stop waiting when the version rolling out has an image that cannot be pulled, or a secret that is missing or cannot be read, and answer that it is not ready, with the cause and its fix. `deploy_app` reports the status `failed`. A failed probe or a crash still keeps the wait going.
-- `update_gvc` with `addLocations` refuses, changing nothing, to add a location to a GVC that holds a VM or a workload mounting a volume set, since the new location would start a separate copy with data of its own. The answer names those workloads and the user's choices, and `allowDataSplit: true` adds the location once the user chooses separate copies. The `mk8s-byok` skill says so where it adds a BYOK location.
-- The MCP handshake names the server `Control Plane`, links controlplane.com, and carries the Control Plane icon, which the server hosts at `https://mcp.cpln.io/icons/`, so clients that show server icons show it.
-- `how_to_create_cloud_account` for Azure creates the connector Function App on the Flex Consumption plan with Node 24, so `locationName` must be a Flex Consumption region. The `setup-cloud-access` skill says so, and tells the model to leave `condition` off GCP bindings, which Control Plane does not apply yet.
-- `create_app_files_upload_link` expands a `.zip` the user drops into the app's files, keeping its folders.
-- Logs, traces, audit events, build output, and repository files shown to the model mask a string literal given to a credential name in code, such as `dbPass = "..."`, and npm tokens.
+- Skills use the tools the Control Plane MCP server added on 2026-12-01: `create-app` and `image` read a repository with `get_repository_files` before deploying it, and `create-app`, `autoscaling-capacity`, and `org-management` answer cost questions with `get_pricing`.
+- `autoscaling-capacity`, `workload`, and `workload-troubleshooting` recommend `scaleToZeroDelay: 30` and `timeoutSeconds: 60` with scale to zero, so the first request after a sleep does not time out.
+- `autoscaling-capacity` says CPU and memory bill at the larger of the reservation and actual use, and `ipset-load-balancing` says how direct and dedicated load balancers bill.
+- `create-app` and the core rules use the org's only GVC when the user names none, ask when there are several, and fit the GVC to the locations the user names.
+- Skills cover new tool options: route `sessionAffinity` (`domain`), `add_database` `tier` for HA and multi-location databases (`template-catalog`), and `authConfig.allowedProviders` (`org-management`).
+- `iac-terraform-pulumi`: before changing a resource that Terraform or Pulumi manages, the model says the next apply reverts the change and offers it for the user's code.
+- `mk8s-byok`: adding a location to a GVC that holds a VM or a volume set waits for the user to choose separate copies of that data (`allowDataSplit: true`).
+- `setup-cloud-access`: the Azure connector needs a Flex Consumption region, and GCP bindings leave `condition` off.
 
 ### Fixed
 
-- `add_database` names the user and database of a database called `pg-...` `db_pg_...`, since PostgreSQL reserves role names that start with `pg_`.
-- `add_database` treats `allowWorkloads: []` as leaving the list out instead of refusing the call.
+- `domain`: the model copies each DNS record value from `status.dnsConfig` instead of writing a target hostname itself.
 
 ## [2.5.1] - 2026-10-29
 
