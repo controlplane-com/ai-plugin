@@ -35,6 +35,7 @@ Read with `mcp__cpln__get_resource` (kind `org`); change with `mcp__cpln__update
 |:---|:---|:---|
 | `sessionTimeoutSeconds` | Yes | Console inactivity timeout; minimum **900** (15 min); no platform default |
 | `authConfig.domainAutoMembers` | Yes | Email domains whose users auto-join the org |
+| `authConfig.allowedProviders` | Yes | Any of `google`, `microsoft`, `github`, `email`; empty/unset = all allowed. Mutually exclusive with `samlOnly` and `domainAutoMembers`. Members signed in another way get a 403 naming the allowed ones; the editor must keep their own provider in the list |
 | `authConfig.samlOnly` | Yes | Boolean, **no default** (unset = off); require SAML for all members |
 | `observability.*RetentionDays` | Yes | `logs`/`metrics`/`traces`, 0–3650, **default 30**; `0` turns that stream **off** |
 | `observability.defaultAlertEmails` | Yes | Default Grafana alert recipients |
@@ -100,7 +101,7 @@ REST/API calls use `Authorization: Bearer TOKEN` against `https://api.cpln.io`, 
 
 The Console signs in via **Google, GitHub, Microsoft, and SAML** (Firebase-backed). Each user gets a built-in `firebase/sign_in_provider` tag set automatically from the provider used. After sign-in, access is governed entirely by group membership and policies — wire users in with `mcp__cpln__edit_group`, `mcp__cpln__create_policy`, and `mcp__cpln__invite_user_to_org`.
 
-`authConfig.samlOnly` and `domainAutoMembers` are set with `update_org`, but **turning SAML on (IdP/provider setup) is support-gated** — email support@controlplane.com or ping support on Slack; there is no self-serve tool. The Service Provider metadata you give your IdP (Entity ID, ACS/callback URL) is shown on the Console SAML setup screen — read the exact values there rather than hard-coding them.
+`authConfig.allowedProviders`, `samlOnly` and `domainAutoMembers` are set with `update_org`, but **turning SAML on (IdP/provider setup) is support-gated** — email support@controlplane.com or ping support on Slack; there is no self-serve tool. The Service Provider metadata you give your IdP (Entity ID, ACS/callback URL) is shown on the Console SAML setup screen — read the exact values there rather than hard-coding them.
 
 ## Org permissions (for policies)
 
