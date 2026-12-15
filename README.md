@@ -27,6 +27,13 @@ Run containerized workloads across AWS, GCP, Azure, OCI, and your own hardware u
 /reload-plugins
 ```
 
+Or install from a terminal, which an AI agent can run for you, then type `/reload-plugins` in any running Claude Code session:
+
+```bash
+claude plugin marketplace add https://github.com/controlplane-com/ai-plugin.git
+claude plugin install cpln@controlplane --scope user
+```
+
 Update with `/plugin marketplace update controlplane` then `/reload-plugins` (third-party marketplaces don't auto-update unless you enable it in `/plugin` → **Marketplaces**).
 
 Alternatively, install from [Anthropic's community plugin marketplace](https://github.com/anthropics/claude-plugins-community), where every listing has passed Anthropic's review:
@@ -41,9 +48,10 @@ Alternatively, install from [Anthropic's community plugin marketplace](https://g
 
 ```bash
 codex plugin marketplace add https://github.com/controlplane-com/ai-plugin.git
+codex plugin add cpln@controlplane
 ```
 
-Start Codex, open `/plugins`, and install `cpln`. The MCP handshake supplies the core rules. Local installations also include optional session hooks, which must be reviewed and trusted in Codex before they run.
+Start a new Codex session to load it. You can also install `cpln` from `/plugins` inside Codex. The MCP handshake supplies the core rules. Local installations also include optional session hooks, which must be reviewed and trusted in Codex before they run.
 
 Update with `codex plugin marketplace upgrade controlplane`, then restart Codex.
 
@@ -76,9 +84,9 @@ The bare URL serves the default `core` tool set. A client that loads tools on de
 
 MCP uses OAuth 2.1 + PKCE. Sign in to let the assistant act on your Control Plane organizations — you choose which orgs it may operate on, and the token is scoped to those orgs and enforced server-side on every call. Sign in again to change the grant. Treat MCP access as production access to the orgs you grant. How to sign in:
 
-- **Claude Code** — `/mcp`, select `cpln`, sign in (or `claude mcp login cpln`).
-- **Codex** — `codex mcp login cpln`.
-- **Antigravity CLI** — `/mcp`, select `cpln`, authenticate.
+- **Claude Code**: run `/mcp`, select `plugin:cpln:cpln`, and choose **Authenticate**, or run `claude mcp login plugin:cpln:cpln` in a terminal.
+- **Codex**: run `codex mcp login cpln`.
+- **Antigravity CLI**: run `/mcp`, select `cpln`, and choose **Authenticate**, then paste the code the browser shows back into Antigravity.
 
 ## Environment variables
 
