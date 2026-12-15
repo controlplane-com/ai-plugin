@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-15
+
+### Changed
+
+- `sandbox`: a session reads Control Plane secrets through `run_session` `env` as `cpln://secret/NAME.KEY` references, granted to its identity with `grant_workload_secret_access` and `identityName` alone (`setup-secret` covers the grant).
+
 ## [2.6.0] - 2026-12-02
 
 ### Added

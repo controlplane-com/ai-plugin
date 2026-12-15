@@ -21,17 +21,30 @@ Code in a session runs with the access of the **identity** it was started with: 
 - The identity must exist **in the sandbox GVC**: create it there with `create_identity`, then give it cloud access with `grant_cloud_access`. An identity in another GVC cannot be used.
 - Use only an identity the user named. Never pick one: the identity decides what the code can reach.
 - No identity means no cloud access.
-- Code in a session cannot read Control Plane secrets: the platform removes the workload token from every session process. Never put a secret value in a command.
+- Code in a session cannot call the Control Plane API as the identity: the platform removes the workload token from every session process. Secrets reach it only through `env` (below).
 
 ## Running code
 
 1. `run_session` with `command` (and `identity` when the user named one) starts a session and runs the command. The answer names the session, its GVC, and the identity it ran as.
-2. Pass the returned `session` to keep working there: its files and processes stay. A reused session keeps the identity, worker, outbound rules, image, and keep time it started with; a different one needs a new session. A session that has ended is replaced with the same setup, and limited outbound rules must be passed again to replace it.
+2. Pass the returned `session` to keep working there: its files and processes stay. A reused session keeps the identity, worker, outbound rules, image, env, and keep time it started with; a different one needs a new session. A session that has ended is replaced with the same setup, and limited outbound rules and env must be passed again to replace it.
 3. Commands are non-interactive. Start servers and long jobs in the background with output to a file (`nohup CMD > out.log 2>&1 &`), then read the file in a later call. A command still running after `waitSeconds` keeps running.
 4. `previewPort` returns a link to a server in the session. Whoever has the link can open it once, within about a minute; call again for a fresh one. For a lasting public URL, deploy the app instead.
 5. A session ends `keepMinutes` (default 60, up to 7 days) after the last call. `list_resources` and `delete_resource` with kind `session` list and end sessions.
 
 `allowOutbound` limits where the code can connect: hostnames (wildcards like `*.github.com` work) and CIDRs. `[]` allows nothing but the org registry; leaving it out leaves outbound open. `image` runs the session on another image (`//image/NAME:TAG` from `build_image`, or an exact public reference); with outbound limited, the public image's registry must be in `allowOutbound`.
+
+## Secrets in a session
+
+A session reads a Control Plane secret only through `env`, as a reference the platform resolves with the identity's access when the session starts. The value never passes through the chat.
+
+1. The identity needs `reveal` on the secret: `grant_workload_secret_access` with `gvc` (the sandbox GVC), `identityName`, and `secretName`, and no `workloadName`. It changes no workload. A secret that does not exist yet: `create_secret` first.
+2. `run_session` with `env`, such as `{"DB_PASSWORD": "cpln://secret/NAME.KEY"}`; an opaque secret is `cpln://secret/NAME`. Plain values go in `env` too.
+3. The code reads it from its environment. Never put a secret's value in `env` or `command`, and never print one: output comes back to the chat.
+
+- `env` is set when the session is created, and every command in it sees it. A reused session takes the same `env` or none; different env needs a new session.
+- A session reads the secret when it starts: after `rotate_secret`, start a new session to get the new value.
+- An ended session keeps its env names but not their values, so replacing it needs the same `env` again.
+- A reference needs an identity: without one, `run_session` refuses it and creates nothing.
 
 ## Workers
 
@@ -62,7 +75,7 @@ Sessions of one identity spread over that identity's workers. By default a worke
 
 ## Limits
 
-- No Control Plane secrets inside a session (above).
+- Secrets reach a session only as `env` references, read when it starts (above).
 - Files move through commands as text; for binary or large files, the user runs the `cpln sandbox` session copy command on their machine (check `cpln sandbox --help`).
 - An answer keeps the last 8,000 characters of each output stream; filter long output with `tail` or `grep`.
 - Sessions and sandboxes run in the sandbox GVC's one location.
