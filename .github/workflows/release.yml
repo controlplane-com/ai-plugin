@@ -153,8 +153,9 @@ jobs:
             printf '**Codex**\n\n'
             printf '```bash\n'
             printf 'codex plugin marketplace add https://github.com/%s.git\n' "$REPO"
+            printf 'codex plugin add cpln@controlplane\n'
             printf '```\n\n'
-            printf 'Then start Codex, open `/plugins`, and install `cpln` from the Control Plane marketplace.\n\n'
+            printf 'Then start a new Codex session to load it.\n\n'
             printf '**Antigravity CLI**\n\n'
             printf '```bash\n'
             printf 'agy plugin install https://github.com/%s/plugins/cpln\n' "$REPO"

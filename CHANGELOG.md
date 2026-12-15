@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Fixed
+
+- README sign-in for Claude Code names the plugin's server `plugin:cpln:cpln` (`/mcp`, or `claude mcp login plugin:cpln:cpln` in a terminal); `cpln` matches no server there.
+- README and release notes install from a terminal: `claude plugin install cpln@controlplane --scope user` for Claude Code and `codex plugin add cpln@controlplane` for Codex.
+
 ## [2.6.1] - 2026-12-15
 
 ### Changed
