@@ -1,6 +1,6 @@
 ---
 name: setup-agent
-description: Deploys a Control Plane wormhole agent connecting workloads to private-network resources. Use when the user asks to reach a VPC, on-prem, data-center, or cross-cloud host, set up a tunnel, or run an agent.
+description: Deploys a Control Plane wormhole agent inside a private network, step by step. Use when the user asks to install, deploy, run, or verify an agent or its tunnel, once an agent is how they will reach that network.
 ---
 
 # Agent Setup

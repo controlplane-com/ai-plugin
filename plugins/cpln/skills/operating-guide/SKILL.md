@@ -1,6 +1,6 @@
 ---
 name: operating-guide
-description: "Control Plane operating guide: platform facts tools do not enforce or report, high-impact approvals, secrets beyond the core rules, targets, CLI fallback, failures. Use when a task goes beyond what the job tools cover."
+description: "Control Plane operating rules: approvals for destructive or production changes, Terraform-owned resources, failed calls, and when to use the CLI. Use before a high-impact change or a task the job tools do not cover."
 ---
 
 # Control Plane Operating Guide
