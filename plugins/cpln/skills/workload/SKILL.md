@@ -1,6 +1,6 @@
 ---
 name: workload
-description: "Primary skill for creating, updating, running, and debugging workloads on Control Plane; routes to a deeper skill per subject. Use when the user asks to deploy or run a container, app, API, service, worker, or job, or to change, scale, expose, secure, or diagnose one."
+description: "Primary skill for creating, updating, running, and debugging workloads on Control Plane; routes to deeper skills. Use when the user asks to deploy or run a container, app, API, service, worker, or cron job, or to change, scale, expose, secure, or diagnose one."
 ---
 
 # Workloads
@@ -90,6 +90,16 @@ Match the metric to the traffic: `rps` or `concurrency` for HTTP, `cpu` or `memo
 
 - Reserved container ports: 8012, 8022, 9090, 9091, 15000, 15001, 15006, 15020, 15021, 15090, 41000. Valid ports run from 80 to 65535 and must be unique across containers.
 - Termination grace is `spec.rolloutOptions.terminationGracePeriodSeconds`, 0 to 900, default 90. The shutdown sequence and its traps: `workload-security` skill.
+
+## Cron workloads
+
+- `job.schedule` is a 5-field cron expression in Kubernetes syntax. Each run starts a new replica that does its task and exits; a container that never exits, serving traffic, autoscaling, and scale to zero do not apply, and probes are ignored.
+- A cron workload runs in every location of its GVC. `suspend` stops new runs: in `defaultOptions` everywhere, or in one location's `localOptions`.
+- `concurrencyPolicy` (default `Forbid`) decides what happens when a run is due while the last one is still going: `Forbid` skips the new run, `Replace` stops the running one and starts the new one, `Allow` runs both.
+- `restartPolicy` (default `Never`): a failed run is not retried, and the next scheduled run is the retry. `OnFailure` retries it up to 3 times within the same run.
+- `activeDeadlineSeconds` (1 to 86400, no default) stops a run that takes longer.
+- `historyLimit` (1 to 10, default 5) is how many runs each location keeps, each `pending`, `active`, `successful`, `failed` (non-zero exit after any retries), `invalid`, or `removed` (stopped by `Replace` or the deadline). Read them with `list_deployments` or `cpln workload cron get`.
+- `start_workload_cron` (or `cpln workload cron start`) runs it now, even while suspended.
 
 ## Renames and recreates
 
