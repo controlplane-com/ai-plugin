@@ -1,6 +1,6 @@
 ---
 name: native-networking
-description: "Connects Control Plane workloads to private VPCs, on-prem networks, and cross-cloud resources. Use when the user asks about AWS PrivateLink, GCP Private Service Connect, wormhole agents, or reaching a private network."
+description: "Private connectivity for Control Plane workloads: AWS PrivateLink, GCP Private Service Connect, or a wormhole agent. Use when the user asks how a workload reaches a private VPC, on-prem, or cross-cloud host."
 ---
 
 # Native Networking & Agent Connectivity

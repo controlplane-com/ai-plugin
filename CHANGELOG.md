@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [2.6.2] - 2026-12-22
+
+### Changed
+
+- `workload` covers cron schedules, overlapping runs, retries, and run history, and the `native-networking`, `setup-agent`, and `operating-guide` descriptions say more precisely when each one applies.
+
 ### Fixed
 
 - README sign-in for Claude Code names the plugin's server `plugin:cpln:cpln` (`/mcp`, or `claude mcp login plugin:cpln:cpln` in a terminal); `cpln` matches no server there.
