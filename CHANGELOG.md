@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- `access-control` covers MCP access for hosted agents and bots: when to sign in with OAuth and when to send a service account key, and how to scope, limit, store, and revoke a bot's access.
+
 ### Changed
 
 - `template-catalog`: `upgrade_template` changes a release's settings with `changes`, which the server merges into the values it runs with now; `values` replaces them all.
