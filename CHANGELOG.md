@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [2.6.3] - 2026-12-23
+
 ### Added
 
 - `access-control` covers MCP access for hosted agents and bots: when to sign in with OAuth and when to send a service account key, and how to scope, limit, store, and revoke a bot's access.
