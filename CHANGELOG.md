@@ -14,7 +14,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 - `template-catalog`: `upgrade_template` changes a release's settings with `changes`, which the server merges into the values it runs with now; `values` replaces them all.
 - `domain`: canary session affinity can follow a request `header` as well as a `cookie`, and TLS `keyExchange` `X25519MLKEM768` turns on the hybrid post-quantum key exchange, the default for new domains.
-- `mk8s-byok` lists Kubernetes versions up to `1.37.4`.
 - `create-app`: when the GVC holds other workloads, a new app with its own locations goes in a GVC named for where it runs, never after the app.
 
 ## [2.6.2] - 2026-12-22
