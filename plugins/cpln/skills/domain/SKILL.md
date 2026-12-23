@@ -62,9 +62,9 @@ spec:
 - **Header rewrites** (`headers.request.set`): values may use only `%REQUESTED_SERVER_NAME%`, `%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%`, `%START_TIME%`.
 - **Traffic mirroring** per route: `mirror: [{workloadLink, percent 0-100, port}]` — same GVC, response comes only from the primary.
 - **Canaries** per route: `canaries: [{workloadLink, weight, port}]` split traffic by weight; weights total at most 100 (the rest goes to the route's workload), 0 disables one, and a canary not deployed in a location is dropped there.
-- **Session affinity** per route: `sessionAffinity: {canary: {cookie}}` keeps a client on the primary or canary that first served it while a canary is active. It never picks a replica. `addRoutes` replaces the whole route, so pass it again when changing canary weights.
+- **Session affinity** per route: `sessionAffinity: {canary: {cookie, header}}` (either or both) keeps a client on the primary or canary that first served it while a canary is active. `header` names a request header carrying a client ID of any form (number, UUID, email), for clients without cookies (mobile apps); the value is matched exactly, including case; a missing value is split at random. It never picks a replica. `addRoutes` replaces the whole route, so pass it again when changing canary weights.
 - **CORS** per port: `allowOrigins` entries take `exact` XOR `regex`; header lists are lowercased; `maxAge` format is digits + `h`/`m`/`s` only.
-- **TLS** per port: `minProtocolVersion` default `TLSV1_2`; custom cert = keypair secret (PEM) on `serverCertificate.secretLink`; `clientCertificate` enables mTLS verification — client cert details reach the workload in the XFCC header.
+- **TLS** per port: `minProtocolVersion` default `TLSV1_2`; `keyExchange` `X25519MLKEM768` enables the hybrid post-quantum TLS 1.3 key exchange (new domains default to it, `X25519` or unset turns it off); custom cert = keypair secret (PEM) on `serverCertificate.secretLink`; `clientCertificate` enables mTLS verification — client cert details reach the workload in the XFCC header.
 
 ## Certificates
 

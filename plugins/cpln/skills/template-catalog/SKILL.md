@@ -30,7 +30,7 @@ Call `browse_templates` with `query` naming the capability or product needed. Wh
 
 ## Configure and upgrade
 
-Reconfigure with `upgrade_template`: pass `name`, the new `version` (omit it for the latest), and the complete `values`. **`values` REPLACES the release's values entirely, with no reuse-merge**, so start from the values it runs with now, which the user reads in the Console and never pastes into the chat; never send a partial. `template` and `gvc` are immutable and read from the installed release, so you don't pass them. Roll back with `rollback_template` (needs `?toolsets=full`) or `cpln helm rollback`.
+Reconfigure with `upgrade_template`: pass `name`, the new `version` (omit it for the latest), and only the settings to change in `changes`. The server merges them into the values the release runs with now, one `add_database` installed included, and those values never reach the chat: a mapping merges key by key, a list replaces, and null removes a key. Omit `changes` to keep the values and move only the version. `values` replaces them all, so pass it only to start over. `template` and `gvc` are immutable and read from the installed release, so you don't pass them. Roll back with `rollback_template` (needs `?toolsets=full`) or `cpln helm rollback`.
 
 Access scope lives in `values` under a per-template key (`internal_access.type`, `internalAccess.type`, `internalAllowType`, or `firewall.internal_inboundAllowType`), with values `same-gvc` (default), `same-org`, `workload-list` plus a `workloads:` list, and `none` on a few.
 
@@ -67,7 +67,7 @@ Reference `values.yaml` for any template lives in the [templates repo](https://g
 | Symptom | Cause | Fix |
 |---|---|---|
 | `rollback_template` not found | core profile | reconnect `?toolsets=full` or use `cpln helm rollback` |
-| Upgrade lost settings | `values` replaces, not merges | re-supply the full values, which the user reads in the Console |
+| Upgrade lost settings | `values` replaces, not merges | pass only the change in `changes`, which merges into the values it runs with now |
 | Install failed / release stuck | partial apply, bad values, or unready workloads | inspect `get_installed_template` and `cpln helm history`; fix values and `upgrade_template`, or `uninstall` and reinstall |
 | Workloads pending after install | image pull / firewall / resources | `diagnose_workload`, then the `workload-troubleshooting` skill |
 | Install succeeded, database never starts, logs empty | the prerequisite secret did not exist at install | create it with `create_secret` (or use `add_database`), then `upgrade_template` or reinstall |
