@@ -79,6 +79,20 @@ Members are **users and service accounts only** (≤ 200). Bind policies to grou
 - **Invite:** `invite_user_to_org` (`email`, optional `groupName`).
 - **Read / remove:** `get_resource` (kind="user") / `delete_resource` (kind="user") take the user's `name` exactly as `list_resources` (kind="user") shows it; `list_resources` has no filter argument, so find the user in its table.
 
+## MCP access for hosted agents and bots
+
+How a connection signs in depends on whether a person is there:
+- **A person signs in** (Cursor web, Claude web, ChatGPT, any hosted chat): OAuth with per-org consent; the connection reaches only the orgs picked on the consent screen.
+- **Nobody is there** (a cloud or background agent, an agent in CI, a chat bot): a service account key, sent to `https://mcp.cpln.io/mcp` as the header `Authorization: Bearer KEY`. No consent screen: the key reaches its service account's org only, and policies decide what it can do there. Never give a bot a person's `cpln` CLI token; it carries every org that person can reach.
+
+For a bot:
+1. **One service account per bot**, in a group of its own, never in `superusers`. Create the group with `create_group`, then `add_key_to_service_account` with `groupName` creates the account, adds it to the group, and returns the Console page where the user adds the key.
+2. **Policies set the limit.** Grant only the bot's job: a read-only bot joins `viewers`; a deploy bot gets the CI/CD SA pattern below, scoped with `targetLinks` or a tag `targetQuery`.
+3. **Trim the tools too** with `?toolsets=readonly` (no write tools) or `core`. A profile only hides tools; the API enforces policies, not profiles.
+4. **Nobody confirms destructive actions**, so withhold `delete` and `manage` from an unattended bot. A bot that reads logs, traces, or other untrusted output can be steered by it: give a bot that reads them no write permissions, and split the two jobs into two bots.
+5. **The key lives in the host's secret store**, passed into the header from an environment variable such as `CPLN_TOKEN`; never in a prompt, a repo, or the chat.
+6. **Revoke** with `update_service_account` `removeKeys` (immediate). The audit trail records the bot's actions under its service account.
+
 ## Built-ins (seeded per org)
 
 | Resource | Name | Grants |
