@@ -7,7 +7,17 @@ description: "Recommends and installs templates from the Control Plane Template 
 
 Production-tested charts (Helm under the hood) for databases, caches, queues, search, storage, AI tools, analytics, auth, security, automation, observability, developer tools, and gateways, with storage, firewall, and HA variants wired. A catalog template is the default for any common component; a custom workload needs a hard reason, such as an extension or image the template cannot take. An app the user asks you to build, such as a blog, a wiki, or a shop, is written (`create-app` skill), not replaced by a template; install one for it only when the user names it.
 
-**Postgres, MySQL, MariaDB, MongoDB, or Redis: `add_database` by default.** In one call it generates the credentials, lets the listed workloads connect, and waits until the database is ready. Use the install steps below for these only when the user needs a setting `add_database` does not take, such as backups, a connection pooler, an admin UI, or custom resources, creating the credentials secret with `create_secret` first. Calling `add_database` again with a new `allowWorkloads` changes who can connect by reapplying the installed template: the password, version, and storage stay as installed, but changes made outside its values, such as volume snapshot settings, are reset. Tell the user that before reapplying. Failover and several locations go through `add_database` too: `tier: "ha"` for PostgreSQL, MongoDB, or Redis, and `tier: "multi-location"` with `locations` for PostgreSQL or MongoDB. Other HA and multi-location variants, such as `redis-multi-location`, go through the install steps.
+**Postgres, MySQL, MariaDB, MongoDB, or Redis: `add_database` by default.** In one call it generates the credentials, lets the listed workloads connect, and waits until the database is ready. Use the install steps below for these only when the user needs a setting `add_database` does not take, such as backups, a connection pooler, an admin UI, or custom resources, creating the credentials secret with `create_secret` first. Calling `add_database` again with a new `allowWorkloads` changes who can connect by reapplying the installed template: the password, version, and storage stay as installed, but changes made outside its values, such as volume snapshot settings, are reset. Tell the user that before reapplying. Failover and several locations go through `add_database` too: `tier: "ha"` for PostgreSQL, MySQL, MongoDB, or Redis, and `tier: "multi-location"` with `locations` for PostgreSQL, MongoDB, and Redis, and for MySQL and MariaDB as TiDB. Other HA and multi-location variants go through the install steps.
+
+**Choose what the database must survive from the user's situation, never by default:**
+
+| The user | Setup |
+|---|---|
+| A demo, a test, a personal app, or keeping costs down comes first | `tier: "starter"`: one instance, down while it restarts |
+| Users would be stuck if it stopped, or they ask for high availability | `tier: "ha"`: fails over by itself in one location, for several times the resources |
+| It must keep working when a whole location is lost | `tier: "multi-location"` with three locations; with two it does not take over by itself |
+
+When real users depend on the data and none of these is settled, ask once what should happen if the database stops, recommending `ha`, before installing. Changing it later is a new database and a data move, except Redis from `starter` to `ha`.
 
 ## Find the right template
 

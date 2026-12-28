@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- `template-catalog`: how to choose between one instance, failover, and several locations for a database from what the user needs, and `add_database` `tier: "multi-location"` also covers Redis, MySQL, and MariaDB, and `tier: "ha"` covers MySQL.
+- `cpln-core`, `create-app`: a demo or personal app runs one replica.
+
 ## [2.6.3] - 2026-12-23
 
 ### Added
