@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- `template-catalog` chooses a database's setup from what an outage would do to the user, and covers failover for MySQL and several locations for Redis, MySQL, and MariaDB.
+- The core rules and `create-app` run a demo or personal app on one replica.
+
 ## [2.6.3] - 2026-12-23
 
 ### Added
