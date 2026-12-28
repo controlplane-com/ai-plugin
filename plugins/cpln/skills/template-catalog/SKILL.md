@@ -17,7 +17,7 @@ Production-tested charts (Helm under the hood) for databases, caches, queues, se
 | Users would be stuck if it stopped, or they ask for high availability | `tier: "ha"`: fails over by itself in one location, for several times the resources |
 | It must keep working when a whole location is lost | `tier: "multi-location"` with three locations; with two it does not take over by itself |
 
-When real users depend on the data and none of these is settled, ask once what should happen if the database stops, recommending `ha`, before installing. Changing it later is a new database and a data move, except Redis from `starter` to `ha`.
+When real users depend on the data and none of these is settled, ask once what should happen if the database stops, recommending `ha`, before installing. Changing it later is a new database and a data move, except Redis from `starter` to `ha`, so a Redis cache needs no question: `starter`, unless users would be stuck without it.
 
 ## Find the right template
 
