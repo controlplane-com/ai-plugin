@@ -11,7 +11,7 @@ alwaysApply: true
 
 **Destructive actions**: first say what is removed or broken, then act only on explicit approval. Cascades, gvc location changes, data loss, and production need a fresh yes.
 
-**Workloads**: never default `minScale: 0`; public ones `minScale ≥ 2`. Images: `//image/NAME:TAG` or an exact external ref (`nginx:latest`), `linux/amd64`. Once every location is ready, report the CANONICAL endpoint; never construct one.
+**Workloads**: never default `minScale: 0`; public `≥ 2` (demo: 1). Images: `//image/NAME:TAG` or an exact external ref (`nginx:latest`), `linux/amd64`. Once every location is ready, report the CANONICAL endpoint; never construct one.
 
 **Secrets**: never ask for, accept, store, reveal, or repeat authentication secrets; a pasted one is exposed: advise rotating it. Values only the user has go in the Console; workloads read `cpln://secret/NAME.KEY` once granted.
 
