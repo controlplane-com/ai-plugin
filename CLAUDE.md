@@ -38,7 +38,7 @@ Each per-client MCP config points at the hosted server with a profile chosen for
 | Commands | bare kebab-case (`troubleshoot.md`) | match file (`name: troubleshoot`) | Claude/Codex: `/controlplane:troubleshoot`; Cursor: `/troubleshoot` |
 | Agents | bare kebab-case (`workload-troubleshooter.md`) | **prefixed** (`name: controlplane-workload-troubleshooter`) — the model invokes by `name:` directly | n/a — invoked programmatically |
 
-Skills and commands use bare names because the plugin namespace (`controlplane:`) handles disambiguation in slug-invoking clients, matching the ecosystem convention (`everything-claude-code:e2e-testing`, `claude-mem:make-plan`). Agents are different — they're invoked via the Agent tool by raw `name:`, so the `cpln-` prefix prevents collisions with agents shipped by other plugins.
+Skills and commands use bare names because the plugin namespace (`controlplane:`) handles disambiguation in slug-invoking clients, matching the ecosystem convention (`everything-claude-code:e2e-testing`, `claude-mem:make-plan`). Agents are different — they're invoked via the Agent tool by raw `name:`, so the `controlplane-` prefix prevents collisions with agents shipped by other plugins.
 
 ## Authoring rules
 

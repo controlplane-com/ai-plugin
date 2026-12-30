@@ -104,12 +104,12 @@ For any OIDC provider (Auth0, Firebase, Cognito, Okta), set `issuer` to its issu
 
 | Field | Range | Purpose |
 |---|---|---|
-| `runAsUser` | 1-65534 | UID for all container processes |
-| `filesystemGroupId` | 1-65534 | GID applied to mounted volumes |
+| `runAsUser` | 1-65534, not 1337 | UID for all container processes |
+| `filesystemGroupId` | 1-65534, not 1337 | GID applied to mounted volumes |
 
 Neither has a schema default — unset means the image's user and root/GID 0 for volumes. Set `runAsUser` to a non-root UID for defense in depth; set `filesystemGroupId` so containers can share access to mounted volumes (e.g. volume sets). **Not valid for `type: vm`** (the guest OS owns its own security context).
 
-**Trap — never `runAsUser: 1337`.** That is the mesh proxy's UID. A container running as 1337 is excluded from the Envoy redirect, so it bypasses the mesh entirely — losing mTLS and firewall enforcement and getting *unfiltered* egress.
+**Trap — never run as UID 1337.** That is the mesh proxy's UID; the schema rejects it here, but an image with `USER 1337` still gets it. A container running as 1337 is excluded from the Envoy redirect, so it bypasses the mesh entirely — losing mTLS and firewall enforcement and getting *unfiltered* egress.
 
 ### Workload permissions
 

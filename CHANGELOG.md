@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   - **Codex**: run `codex plugin marketplace upgrade controlplane`, `codex plugin remove cpln@controlplane`, and `codex plugin add controlplane@controlplane`, in that order. Then run `codex mcp login controlplane` and start a new session.
   - **Antigravity CLI**: run `agy plugin uninstall cpln`, then install again.
 - Examples in the skills show a placeholder for the service account key, and the Prometheus example reads it from a file.
+- `mk8s-byok` lists managed Kubernetes versions up to `1.37.4`.
+- `workload-security` and `workload-troubleshooting`: `runAsUser` and `filesystemGroupId` reject 1337, the mesh proxy's ID.
 - The session hook prints the core rules directly, without a script.
 
 ### Fixed
