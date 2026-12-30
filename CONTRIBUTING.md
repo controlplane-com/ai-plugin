@@ -22,15 +22,14 @@ jq empty \
   plugins/cpln/.codex-plugin/plugin.json \
   plugins/cpln/.mcp.json \
   plugins/cpln/.cursor-plugin/plugin.json \
-  plugins/cpln/.cursor-plugin/mcp.json \
-  plugins/cpln/hooks/hooks.json
+  plugins/cpln/.cursor-plugin/mcp.json
 claude plugin validate .
 agy plugin validate ./plugins/cpln
 ```
 
 When changing a slash command, edit the `.md` under `plugins/cpln/commands/` (read by Claude / Codex / Cursor).
 
-Skills, agents, commands, rules, and hooks live only under `plugins/cpln/` — every client (Claude Code, Codex, Cursor, Antigravity CLI) resolves that one directory. Enable the pre-commit hook once per clone so the tool-mention gate runs locally:
+Skills, agents, commands, and rules live only under `plugins/cpln/`: every client (Claude Code, Codex, Cursor, Antigravity CLI) resolves that one directory. Enable the pre-commit hook once per clone so the tool-mention gate runs locally:
 
 ```bash
 git config core.hooksPath .githooks

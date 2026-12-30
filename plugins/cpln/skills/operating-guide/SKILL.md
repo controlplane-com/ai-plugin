@@ -5,7 +5,7 @@ description: "Control Plane operating rules: approvals for destructive or produc
 
 # Control Plane Operating Guide
 
-The core rules arrive with every MCP connection. This guide holds only what they and the tool descriptions leave out.
+The core rules arrive with every MCP connection; without one, read `../../rules/controlplane-core.md` (relative to this file) first. This guide holds only what they and the tool descriptions leave out.
 
 ## Approval for high-impact actions
 

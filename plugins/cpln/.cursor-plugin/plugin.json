@@ -26,9 +26,5 @@
   "skills": "skills/",
   "agents": "agents/",
   "commands": "commands/",
-  "hooks": {
-    "version": 1,
-    "hooks": {}
-  },
   "mcpServers": ".cursor-plugin/mcp.json"
 }
