@@ -42,7 +42,12 @@ Two more arguments sign the provider in where there is no profile: `token` / `cp
 
 The same variables drive the `cpln` CLI, Terraform, and Pulumi, so one CI/CD secret serves all three. Create the service account and scope it with a policy (access-control skill); pipeline wiring lives in gitops-cicd.
 
-Pulumi packages: npm `@pulumiverse/cpln`, PyPI `pulumiverse_cpln`, Go `github.com/pulumiverse/pulumi-cpln/sdk/go/cpln`, NuGet `Pulumiverse.Cpln`.
+| Pulumi language | Package |
+|-----------------|---------|
+| TypeScript (npm) | `@pulumiverse/cpln` |
+| Python (PyPI) | `pulumiverse_cpln` |
+| Go | `github.com/pulumiverse/pulumi-cpln/sdk/go/cpln` |
+| C# (NuGet) | `Pulumiverse.Cpln` |
 
 ## Coverage
 
