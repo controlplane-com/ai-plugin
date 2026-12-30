@@ -28,7 +28,6 @@
 #   - plugins/cpln/.codex-plugin/plugin.json    .version
 #   - plugins/cpln/.cursor-plugin/plugin.json   .version
 #   - .cursor-plugin/marketplace.json           .metadata.version
-#   - .cursor-plugin/marketplace.json           .plugins[0].version
 #   - plugins/cpln/plugin.json                  .version
 #   - CHANGELOG.md                       [Unreleased] -> [X.Y.Z] - YYYY-MM-DD,
 #                                        plus a fresh empty [Unreleased] above it
@@ -47,7 +46,6 @@ MANIFESTS=(
   "plugins/cpln/.codex-plugin/plugin.json:.version"
   "plugins/cpln/.cursor-plugin/plugin.json:.version"
   ".cursor-plugin/marketplace.json:.metadata.version"
-  ".cursor-plugin/marketplace.json:.plugins[0].version"
   "plugins/cpln/plugin.json:.version"
 )
 

@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 - Antigravity loads the core rules in every session and reads the whole `cpln` skill.
 - The SVG logos hold only shapes, so the Claude directory accepts them.
+- Cursor loads the core rules once, from the rule file, and its marketplace file matches Cursor's schema.
 
 ## [2.6.4] - 2026-12-29
 

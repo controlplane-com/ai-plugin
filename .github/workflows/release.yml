@@ -59,7 +59,6 @@ jobs:
           check plugins/cpln/.codex-plugin/plugin.json '.version'
           check plugins/cpln/.cursor-plugin/plugin.json '.version'
           check .cursor-plugin/marketplace.json '.metadata.version'
-          check .cursor-plugin/marketplace.json '.plugins[0].version'
           check plugins/cpln/plugin.json '.version'
           [ "$fail" -eq 0 ] || exit 1
 

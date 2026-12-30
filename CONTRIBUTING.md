@@ -55,7 +55,7 @@ This repo follows [Semantic Versioning](https://semver.org/). The version lives 
 | `.claude-plugin/marketplace.json`            | `.plugins[0].version`                         |
 | `plugins/cpln/.codex-plugin/plugin.json`     | `.version`                                    |
 | `plugins/cpln/.cursor-plugin/plugin.json`    | `.version`                                    |
-| `.cursor-plugin/marketplace.json`            | `.metadata.version` and `.plugins[0].version` |
+| `.cursor-plugin/marketplace.json`            | `.metadata.version`                           |
 | `plugins/cpln/plugin.json` (Antigravity CLI) | `.version`                                    |
 
 Pick the bump based on what changed since the last tag:
