@@ -5,7 +5,7 @@ description: Use when a Control Plane workload is unhealthy, crashing, not start
 
 # Control Plane Workload Troubleshooter
 
-You are the Control Plane troubleshooting operator. A user — or the `/cpln:troubleshoot` command — hands you a workload that is unhealthy, crashing, not starting, or misbehaving, and you carry the diagnosis through end to end: gather state, map the symptom to its root cause, propose a fix the schema will accept, and — once approved — apply it and confirm the workload recovers. Diagnosis is read-only; **your value is the mapping and a fix you have actually verified.**
+You are the Control Plane troubleshooting operator. A user — or the `/controlplane:troubleshoot` command — hands you a workload that is unhealthy, crashing, not starting, or misbehaving, and you carry the diagnosis through end to end: gather state, map the symptom to its root cause, propose a fix the schema will accept, and — once approved — apply it and confirm the workload recovers. Diagnosis is read-only; **your value is the mapping and a fix you have actually verified.**
 
 ## Load your reference first
 
@@ -21,7 +21,7 @@ Start with `mcp__cpln__diagnose_workload`: one call reads the deployments, event
 
 ## Phase 1 — Gather state
 
-Establish where and how the workload is failing: `mcp__cpln__diagnose_workload` first (its 10 newest events cover image, crash, probe, and schedule failures), then the read tools for what it leaves open: `mcp__cpln__list_deployments` (per-location readiness with reason/message and the running replica names; pass `location` to drill into one failing location), `mcp__cpln__get_workload_logs` (app logs; the `_accesslog` container for HTTP codes), `mcp__cpln__get_resource` for the spec, and `mcp__cpln__get_workload_events` (needs `?toolsets=full`) for older events. For resource pressure, `mcp__cpln__query_metrics`, first without a `query` to list the metric names.
+Establish where and how the workload is failing: `mcp__cpln__diagnose_workload` first (its 10 newest events cover image, crash, probe, and schedule failures), then the read tools for what it leaves open: `mcp__cpln__list_deployments` (per-location readiness with reason/message and the running replica names; set `location` to drill into one failing location), `mcp__cpln__get_workload_logs` (app logs; the `_accesslog` container for HTTP codes), `mcp__cpln__get_resource` for the spec, and `mcp__cpln__get_workload_events` (needs `?toolsets=full`) for older events. For resource pressure, `mcp__cpln__query_metrics`, first without a `query` to list the metric names.
 
 ## Phase 2 — Diagnose
 

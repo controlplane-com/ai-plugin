@@ -1,5 +1,5 @@
 {
-  "name": "cpln",
+  "name": "controlplane",
   "displayName": "Control Plane",
   "version": "2.6.4",
   "description": "Control Plane is one platform to deploy and run apps, containers, virtual machines, databases, scheduled jobs, AI agents, and managed Kubernetes on AWS, GCP, Azure, Oracle Cloud, and your own hardware. Skills, agents, and guardrails for deploying, securing, troubleshooting, and migrating workloads.",
@@ -25,5 +25,10 @@
     "secret-access",
     "autoscaling"
   ],
-  "mcpServers": "./.claude-mcp.json"
+  "mcpServers": {
+    "cpln": {
+      "type": "http",
+      "url": "https://mcp.cpln.io/mcp?toolsets=full&skills=plugin"
+    }
+  }
 }

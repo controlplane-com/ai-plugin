@@ -35,12 +35,12 @@ provider "cpln" {}  # configurable entirely via env vars
 | Provider arg / Pulumi config key | Env var | Notes |
 |----------------------------------|---------|-------|
 | `org` / `cpln:org` | `CPLN_ORG` | required |
+| `token` / `cpln:token` | `CPLN_TOKEN` | service account token for CI/CD |
 | `profile` / `cpln:profile` | `CPLN_PROFILE` | local dev: reuse a `cpln login` profile |
 | `endpoint` / `cpln:endpoint` | `CPLN_ENDPOINT` | default `https://api.cpln.io` |
+| `refresh_token` / `cpln:refreshToken` | `CPLN_REFRESH_TOKEN` | needed only to create an org or update org `auth_config` |
 
-Two more arguments sign the provider in where there is no profile: `token` / `cpln:token` takes a service-account key, for CI/CD, and `refresh_token` / `cpln:refreshToken` is needed only to create an org or update org `auth_config`. Keep both out of the code: the [provider docs](https://registry.terraform.io/providers/controlplane-com/cpln/latest/docs) name the variable for each.
-
-The same variables drive the `cpln` CLI, Terraform, and Pulumi, so one CI/CD secret serves all three. Create the service account and scope it with a policy (access-control skill); pipeline wiring lives in gitops-cicd.
+The same env vars drive the `cpln` CLI, Terraform, and Pulumi, so one CI/CD secret serves all three. Create the service account and scope it with a policy (access-control skill); pipeline wiring lives in gitops-cicd.
 
 Pulumi packages: npm `@pulumiverse/cpln`, PyPI `pulumiverse_cpln`, Go `github.com/pulumiverse/pulumi-cpln/sdk/go/cpln`, NuGet `Pulumiverse.Cpln`.
 
@@ -57,7 +57,7 @@ The hosted terraform-exporter produces provider-correct HCL. Route by what you h
 | You have | Use |
 |----------|-----|
 | Existing resource(s) | `mcp__cpln__export_terraform` — a single self link, or bulk by path depth: `/org/ORG` (whole org), `/org/ORG/KIND` (all of a kind), `/org/ORG/gvc/GVC/workload` (all workloads in the GVC) |
-| A YAML/JSON manifest | `mcp__cpln__export_terraform` with `manifest` and `org`: dry-run validated against the API first, so the returned HCL always matches a schema-valid resource; pass `gvc` for GVC-scoped kinds (workload, identity, volumeset) |
+| A YAML/JSON manifest | `mcp__cpln__export_terraform` with `manifest` and `org`: dry-run validated against the API first, so the returned HCL always matches a schema-valid resource; add `gvc` for GVC-scoped kinds (workload, identity, volumeset) |
 | Nothing yet | author the manifest against `mcp__cpln__get_resource` with `schema: true`, then convert it |
 
 Set `generateImports` on any of these to also get ready-to-run `terraform import` commands, one per resource with the IDs prefilled; run them after `terraform init` and before the first `terraform apply`, so apply updates the live resources instead of re-creating them. `includeDependencies` (self link exports only) pulls in referenced resources so the HCL is self-contained.
@@ -108,6 +108,6 @@ Each registry page has an Import section with the exact form (composite kinds di
 | First apply wants to create resources that already exist | The import step was skipped — run the `terraform import` commands from `generateImports` (after `terraform init`), then re-plan |
 | `Kind "X" is not Terraform-convertible` | The exporter covers the 16 kinds above (image and user are not among them); manage others via `cpln apply` |
 | Export refused mentioning plaintext secrets | Narrow the ref/export to exclude secrets — secret export is not supported |
-| Org create or `auth_config` update fails despite a valid token | Those two operations require `refresh_token` / `cpln:refreshToken` |
+| Org create or `auth_config` update fails despite a valid token | Those two operations require `CPLN_REFRESH_TOKEN` |
 | Pulumi lacks a feature the Terraform provider just shipped | The bridge tracks Terraform provider releases — upgrade the `@pulumiverse/cpln` package version |
 | A stateful workload from Terraform or Pulumi runs with Capacity AI on | `capacity_ai` (Pulumi `capacityAi`) defaults to `true` in every `options` and `local_options` block on every workload type; set it to `false` to keep it off |

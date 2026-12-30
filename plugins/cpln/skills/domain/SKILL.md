@@ -5,7 +5,7 @@ description: "Custom domains for Control Plane workloads. Use when the user asks
 
 # Custom Domains
 
-A `domain` is an org-level resource that binds a DNS name to workloads in **one GVC**. **Created ≠ live:** after the resource exists, the user still adds records at their DNS provider — read exactly which from `status.dnsConfig` and hand them over verbatim, never guessed. Every shape decision below is platform-enforced and a wrong combination is a rejected mutation, so decide BEFORE calling `mcp__cpln__create_domain` (pass `workload` and `gvc` and it derives the 443 listener, its route, and `cname`; pass `dnsMode` and `ports` for anything else). Never set `spec.domain` on a GVC — that legacy field is deprecated; the Domain resource is the only path.
+A `domain` is an org-level resource that binds a DNS name to workloads in **one GVC**. **Created ≠ live:** after the resource exists, the user still adds records at their DNS provider — read exactly which from `status.dnsConfig` and hand them over verbatim, never guessed. Every shape decision below is platform-enforced and a wrong combination is a rejected mutation, so decide BEFORE calling `mcp__cpln__create_domain` (give it `workload` and `gvc` and it derives the 443 listener, its route, and `cname`; set `dnsMode` and `ports` for anything else). Never set `spec.domain` on a GVC — that legacy field is deprecated; the Domain resource is the only path.
 
 ## Decide the shape first
 
@@ -100,7 +100,7 @@ spec:
 
 ## Which tool changes what
 
-`create_domain` with `workload` and `gvc` derives the 443 listener, its route, and `cname` mode and returns the DNS records; pass `dnsMode` and `ports` for anything else. After creation, one `update_domain` call changes listeners and routes: `addPorts` adds a listener or sets its `protocol`, `tls`, or `cors`; `addRoutes` adds a route or replaces the one with the same path and host, and takes the route fields `create_domain` takes (`canaries`, `sessionAffinity` and `mirror` included) plus `portNumber`; `removePorts`, `removeRoutes`, `removeTls`, and `removeCors` delete. Removals run first, so `removeRoutes` plus `addRoutes` moves a route to a new path or host. It also switches `certChallengeType` (for example to `dns01`; refused on `.internal` domains), and never changes `dnsMode`. Domain names are FQDNs, passed as is.
+`create_domain` with `workload` and `gvc` derives the 443 listener, its route, and `cname` mode and returns the DNS records; set `dnsMode` and `ports` for anything else. After creation, one `update_domain` call changes listeners and routes: `addPorts` adds a listener or sets its `protocol`, `tls`, or `cors`; `addRoutes` adds a route or replaces the one with the same path and host, and takes the route fields `create_domain` takes (`canaries`, `sessionAffinity` and `mirror` included) plus `portNumber`; `removePorts`, `removeRoutes`, `removeTls`, and `removeCors` delete. Removals run first, so `removeRoutes` plus `addRoutes` moves a route to a new path or host. It also switches `certChallengeType` (for example to `dns01`; refused on `.internal` domains), and never changes `dnsMode`. Domain names are FQDNs, passed as is.
 
 ## Verify
 
@@ -110,4 +110,4 @@ spec:
 
 ## CLI fallback
 
-Commands come from the `cpln` skill, and pipelines use `cpln apply` (`gitops-cicd` skill). `cpln domain create` takes only `--name`, `--description`, and `--tag`: spec changes go through `cpln domain edit`, or `cpln domain get -o yaml-slim` then `cpln apply`. There is no `cpln domain update`.
+Commands come from the `cpln` skill; CI/CD uses `CPLN_TOKEN` and `cpln apply`. `cpln domain create` takes only `--name`, `--description`, and `--tag`: spec changes go through `cpln domain edit`, or `cpln domain get -o yaml-slim` then `cpln apply`. There is no `cpln domain update`.

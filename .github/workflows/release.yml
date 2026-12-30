@@ -76,7 +76,6 @@ jobs:
             plugins/cpln/.mcp.json \
             plugins/cpln/.cursor-plugin/plugin.json \
             plugins/cpln/.cursor-plugin/mcp.json \
-            plugins/cpln/.claude-mcp.json \
             plugins/cpln/hooks/hooks.json
 
       - name: Extract release notes from CHANGELOG
@@ -140,20 +139,20 @@ jobs:
             printf '**Antigravity CLI**\n\n'
             printf 'Antigravity has no dedicated update command — reinstall to pull the latest:\n\n'
             printf '```bash\n'
-            printf 'agy plugin uninstall cpln\n'
+            printf 'agy plugin uninstall controlplane\n'
             printf 'agy plugin install https://github.com/%s/plugins/cpln\n' "$REPO"
             printf '```\n\n'
             printf '## First-time install\n\n'
             printf '**Claude Code**\n\n'
             printf '```text\n'
             printf '/plugin marketplace add https://github.com/%s.git\n' "$REPO"
-            printf '/plugin install cpln@controlplane\n'
+            printf '/plugin install controlplane@controlplane\n'
             printf '/reload-plugins\n'
             printf '```\n\n'
             printf '**Codex**\n\n'
             printf '```bash\n'
             printf 'codex plugin marketplace add https://github.com/%s.git\n' "$REPO"
-            printf 'codex plugin add cpln@controlplane\n'
+            printf 'codex plugin add controlplane@controlplane\n'
             printf '```\n\n'
             printf 'Then start a new Codex session to load it.\n\n'
             printf '**Antigravity CLI**\n\n'

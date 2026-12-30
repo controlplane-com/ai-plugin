@@ -7,7 +7,7 @@
   },
   "plugins": [
     {
-      "name": "cpln",
+      "name": "controlplane",
       "source": "./plugins/cpln",
       "description": "Control Plane AI workflows, skills, guardrails, and MCP configuration.",
       "version": "2.6.4",
@@ -32,5 +32,8 @@
         "autoscaling"
       ]
     }
-  ]
+  ],
+  "renames": {
+    "cpln": "controlplane"
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "cpln",
+  "name": "controlplane",
   "displayName": "Control Plane",
   "version": "2.6.4",
   "description": "Control Plane skills, operating rules, and MCP server for building, deploying, and running containerized apps across AWS, GCP, Azure, Oracle Cloud, and your own hardware.",
