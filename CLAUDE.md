@@ -4,7 +4,7 @@ End-user install and capability docs live in `README.md`. Development principles
 
 ## Repo layout
 
-**Everything lives under `plugins/cpln/`.** All skills, rules, commands, agents, hooks, and per-client manifests are authored there, and every client (Claude Code, Codex, Cursor, Antigravity CLI) resolves that single directory as its plugin root.
+**Everything lives under `plugins/cpln/`.** All skills, rules, commands, agents, and per-client manifests are authored there, and every client (Claude Code, Codex, Cursor, Antigravity CLI) resolves that single directory as its plugin root.
 
 | Path | Purpose |
 | --- | --- |
@@ -12,16 +12,16 @@ End-user install and capability docs live in `README.md`. Development principles
 | `plugins/cpln/skills/<name>/SKILL.md` | One domain skill per folder. Companion files (`*.md`) load on demand. |
 | `plugins/cpln/agents/<name>.md` | One self-contained guided workflow per file. |
 | `plugins/cpln/commands/<name>.md` | Slash command for Claude / Codex / Cursor. |
-| `plugins/cpln/rules/*.md` | `controlplane-core.md` (`alwaysApply: true`) is the short core rule set: the `SessionStart` hook in `plugins/cpln/hooks/hooks.json` injects it (Claude / Codex), Cursor loads it in every chat, and the MCP server sends it in its handshake. The operating guide is the `operating-guide` skill, read on demand: plugin hosts load it as a skill, and the MCP server serves it to MCP-only clients through `get_cpln_skill`. Antigravity has no SessionStart hook and loads a plugin rule only when its frontmatter sets `trigger`, so `controlplane-core.md` carries `trigger: always_on` beside `alwaysApply: true`. |
+| `plugins/cpln/rules/*.md` | `controlplane-core.md` is the short core rule set. The MCP server sends it in its handshake, and that is how Claude Code and Codex get it: the plugin ships no session hook, so a session that never touches Control Plane does not carry the rules twice, and the Claude directory accepts command hooks only from Verified organizations. The `cpln` and `operating-guide` skills point to the file for sessions without the MCP. Cursor (`alwaysApply: false`) and Antigravity (`trigger: model_decision`) load it from its `description` when a task is about Control Plane. The operating guide is the `operating-guide` skill, read on demand: plugin hosts load it as a skill, and the MCP server serves it to MCP-only clients through `get_cpln_skill`. Antigravity loads a plugin rule only when its frontmatter sets `trigger`, so keep that field. |
 | `plugins/cpln/.claude-plugin/plugin.json` | Claude plugin manifest, with the Claude MCP config inline under `mcpServers`. The Claude directory refuses a separate `.claude-mcp.json`. |
 | `plugins/cpln/.codex-plugin/plugin.json` + `mcp.json` | Codex manifest and MCP config. |
-| `plugins/cpln/.cursor-plugin/plugin.json` + `mcp.json` | Cursor manifest and MCP config. `hooks` is empty on purpose: Cursor loads the rule file itself and expects JSON from session hooks. |
-| `plugins/cpln/plugin.json` + `mcp_config.json` | Native Antigravity CLI (`agy`) manifest and MCP config (remote server uses `serverUrl`, not `httpUrl`). Antigravity has no `SessionStart` hook event (its hooks are PreToolUse/PostToolUse/PreInvocation/PostInvocation/Stop), so the core rules reach it as an `always_on` rule and through the MCP handshake, and the operating guide as the `operating-guide` skill, not a hook. It loads only the first 24000 bytes of a skill body, so keep every `SKILL.md` below that. `agy plugin validate ./plugins/cpln` gates it; install with `agy plugin install https://github.com/controlplane-com/ai-plugin/plugins/cpln`. |
+| `plugins/cpln/.cursor-plugin/plugin.json` + `mcp.json` | Cursor manifest and MCP config. |
+| `plugins/cpln/plugin.json` + `mcp_config.json` | Native Antigravity CLI (`agy`) manifest and MCP config (remote server uses `serverUrl`, not `httpUrl`). The core rules reach it as a `model_decision` rule and through the MCP handshake, and the operating guide as the `operating-guide` skill. It loads only the first 24000 bytes of a skill body, so keep every `SKILL.md` below that. `agy plugin validate ./plugins/cpln` gates it; install with `agy plugin install https://github.com/controlplane-com/ai-plugin/plugins/cpln`. |
 | `.claude-plugin/marketplace.json` | Claude marketplace entry. Source: `"./plugins/cpln"`. |
 | `.agents/plugins/marketplace.json` | Codex marketplace entry. |
 | `.cursor-plugin/marketplace.json` | Cursor marketplace entry. |
 
-Each per-client MCP config points at the hosted server with a profile chosen for that client. Claude Code (`mcpServers` in `.claude-plugin/plugin.json`) and Cursor (`.cursor-plugin/mcp.json`) use `https://mcp.cpln.io/mcp?toolsets=full&skills=plugin`, because both load tools on demand. Codex (`.mcp.json`) and Antigravity (`plugins/cpln/mcp_config.json`) use `https://mcp.cpln.io/mcp?toolsets=core&skills=plugin`, because Codex sends every tool on models without tool search. `skills=plugin` tells the server the plugin supplies the skills, so it does not advertise `get_cpln_skill`; the MCP handshake still carries the core rules for every client, since Codex runs the rules hook only once the user has reviewed and trusted the plugin's hooks. Keep them in sync when changing URL or auth shape. The remote-URL field name differs per client: Claude/Codex/Cursor/generic use `url`, Antigravity uses `serverUrl`.
+Each per-client MCP config points at the hosted server with a profile chosen for that client. Claude Code (`mcpServers` in `.claude-plugin/plugin.json`) and Cursor (`.cursor-plugin/mcp.json`) use `https://mcp.cpln.io/mcp?toolsets=full&skills=plugin`, because both load tools on demand. Codex (`.mcp.json`) and Antigravity (`plugins/cpln/mcp_config.json`) use `https://mcp.cpln.io/mcp?toolsets=core&skills=plugin`, because Codex sends every tool on models without tool search. `skills=plugin` tells the server the plugin supplies the skills, so it does not advertise `get_cpln_skill`; the MCP handshake still carries the core rules for every client. Keep them in sync when changing URL or auth shape. The remote-URL field name differs per client: Claude/Codex/Cursor/generic use `url`, Antigravity uses `serverUrl`.
 
 ## Plugin id vs display name
 
@@ -54,7 +54,7 @@ Skills and commands use bare names because the plugin namespace (`controlplane:`
 claude --plugin-dir ./plugins/cpln
 ```
 
-Loads the plugin from this working tree for one session. Edits to skills, agents, commands, rules pick up on `/reload-plugins`; edits to `plugin.json`, hooks, or MCP configs require restarting the session.
+Loads the plugin from this working tree for one session. Edits to skills, agents, commands, rules pick up on `/reload-plugins`; edits to `plugin.json` or MCP configs require restarting the session.
 
 Enable the pre-commit hook once per clone so the tool-mention gate runs locally before each commit:
 
@@ -77,8 +77,7 @@ jq empty \
   plugins/cpln/.codex-plugin/plugin.json \
   plugins/cpln/.mcp.json \
   plugins/cpln/.cursor-plugin/plugin.json \
-  plugins/cpln/.cursor-plugin/mcp.json \
-  plugins/cpln/hooks/hooks.json
+  plugins/cpln/.cursor-plugin/mcp.json
 ```
 
 Codex has no CLI validator; install the plugin and check `~/.codex/log/codex-tui.log` for `cpln`/`controlplane` warnings (there should be none).
