@@ -62,7 +62,7 @@ cpln image build --name my-app:v1.0 --push --org my-org   # reference as //image
 `--push` configures registry auth itself (no separate login step) but hard-errors unless `docker-credential-cpln` is on PATH (installed with the CLI). For a Docker-native flow instead:
 
 ```bash
-cpln image docker-login --org my-org   # registers the docker-credential-cpln helper in ~/.docker/config.json
+cpln image docker-login --org my-org   # registers the docker-credential-cpln helper with Docker
 docker buildx build --platform=linux/amd64 -t my-org.registry.cpln.io/my-app:v1.0 .
 docker push my-org.registry.cpln.io/my-app:v1.0
 ```
