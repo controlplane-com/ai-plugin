@@ -35,12 +35,12 @@ provider "cpln" {}  # configurable entirely via env vars
 | Provider arg / Pulumi config key | Env var | Notes |
 |----------------------------------|---------|-------|
 | `org` / `cpln:org` | `CPLN_ORG` | required |
-| `token` / `cpln:token` | `CPLN_TOKEN` | service account token for CI/CD |
 | `profile` / `cpln:profile` | `CPLN_PROFILE` | local dev: reuse a `cpln login` profile |
 | `endpoint` / `cpln:endpoint` | `CPLN_ENDPOINT` | default `https://api.cpln.io` |
-| `refresh_token` / `cpln:refreshToken` | `CPLN_REFRESH_TOKEN` | needed only to create an org or update org `auth_config` |
 
-The same env vars drive the `cpln` CLI, Terraform, and Pulumi, so one CI/CD secret serves all three. Create the service account and scope it with a policy (access-control skill); pipeline wiring lives in gitops-cicd.
+Two more arguments sign the provider in where there is no profile: `token` / `cpln:token` takes a service-account key, for CI/CD, and `refresh_token` / `cpln:refreshToken` is needed only to create an org or update org `auth_config`. Keep both out of the code: the [provider docs](https://registry.terraform.io/providers/controlplane-com/cpln/latest/docs) name the variable for each.
+
+The same variables drive the `cpln` CLI, Terraform, and Pulumi, so one CI/CD secret serves all three. Create the service account and scope it with a policy (access-control skill); pipeline wiring lives in gitops-cicd.
 
 Pulumi packages: npm `@pulumiverse/cpln`, PyPI `pulumiverse_cpln`, Go `github.com/pulumiverse/pulumi-cpln/sdk/go/cpln`, NuGet `Pulumiverse.Cpln`.
 
@@ -108,6 +108,6 @@ Each registry page has an Import section with the exact form (composite kinds di
 | First apply wants to create resources that already exist | The import step was skipped — run the `terraform import` commands from `generateImports` (after `terraform init`), then re-plan |
 | `Kind "X" is not Terraform-convertible` | The exporter covers the 16 kinds above (image and user are not among them); manage others via `cpln apply` |
 | Export refused mentioning plaintext secrets | Narrow the ref/export to exclude secrets — secret export is not supported |
-| Org create or `auth_config` update fails despite a valid token | Those two operations require `CPLN_REFRESH_TOKEN` |
+| Org create or `auth_config` update fails despite a valid token | Those two operations require `refresh_token` / `cpln:refreshToken` |
 | Pulumi lacks a feature the Terraform provider just shipped | The bridge tracks Terraform provider releases — upgrade the `@pulumiverse/cpln` package version |
 | A stateful workload from Terraform or Pulumi runs with Capacity AI on | `capacity_ai` (Pulumi `capacityAi`) defaults to `true` in every `options` and `local_options` block on every workload type; set it to `false` to keep it off |

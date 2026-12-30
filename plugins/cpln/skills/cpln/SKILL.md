@@ -209,7 +209,7 @@ Dedicated verb per operation; the flags are **singular** — `--location`, `--vo
 | Shrink volume | `cpln volumeset shrink REF --new-size GIB [--location LOC]` | **DESTRUCTIVE** (replaces the volume and restarts the replica) |
 | Copy volume | no CLI verb: `run_volumeset_command` with `copyVolume`, or `POST .../volumeset/NAME/-command` with `type: copyVolume` | **DESTRUCTIVE** (deletes the volume at the destination index) |
 
-`shrink` copies the data with rsync onto a new, smaller volume (the replica restarts for the final sync), then deletes the old one. It runs on `ext4`/`xfs` (not `shared`). The platform refuses a size below the volume set's `initialCapacity` or below used bytes plus 5% (HTTP 400), and a shrink that fails keeps the old volume. Apply the destructive-op confirmation from the operating guide first, and snapshot as a recovery point. Detail: `stateful-storage` skill.
+Before a destructive verb, apply the destructive-op confirmation from the operating guide and take a snapshot as a recovery point. Shrink limits and filesystem support: `stateful-storage` skill.
 
 ## Commands that don't exist
 
@@ -239,7 +239,7 @@ cpln image build --name my-app:v1.0 --push     # builds through the local Docker
 - **Local**: Dockerfile auto-detected in `--dir` or passed with `--dockerfile PATH`, built with Docker (buildx when available); no Dockerfile means a buildpack build via `pack` (auto-downloaded), default builder `heroku/builder:24_linux-amd64`, everything after `--` goes to `pack`. `--platform` defaults to `linux/amd64`; multi-arch lists need buildx and `--push`. `--env` is **build-time only**, never runtime.
 - **`--dockerfile`, `--builder`, `--buildpack`, `--env`, `--env-file`, `--trust-builder`, `--trust-extra-buildpacks`, `--platform`, and `--push` are rejected with `--remote`**; `--repo`, `--branch`, and `--detach` error without it.
 - **A Docker daemon is required for a local build only.** On thin CI runners use `--remote`, or `docker build` + `docker push` against the org registry after `cpln image docker-login`.
-- Cross-org copy: `cpln image copy NAME:TAG --to-org ORG2 [--to-name NEW] [--to-profile P]` — logs into both registries, then pulls, tags, pushes. **`copy` has no `--remote` mode; it still needs a local daemon.**
+- Cross-org copy: `cpln image copy NAME:TAG --to-org ORG2`. It has no `--remote` mode, so it needs a local daemon.
 
 Image reference rules in workload specs:
 
@@ -250,7 +250,7 @@ Image reference rules in workload specs:
 | **Other public registry** | exact host path (`gcr.io/...`, `ghcr.io/...`) | No |
 | **External private registry** (ECR, GCR, ACR, private Docker Hub, another CPLN org) | exact host path | **Yes** — `docker`/`ecr`/`gcp` secret on GVC `spec.pullSecretLinks` |
 
-Full image workflow (remote vs local build detail, buildx fallback, cross-org copy, pull-secret setup): `image` skill.
+Full image workflow: `image` skill.
 
 ## Workflow: Deploy a workload
 
@@ -265,7 +265,7 @@ cpln workload get-deployments my-app --gvc my-gvc   # verify readiness
 
 ## Workflow: Grant secret access (3 steps)
 
-The 3-step rule (identity + policy + reference) is owned by the operating guide. The secret must already exist (`create_secret`, or the manifest path in `setup-secret`). CLI fallback:
+The secret must already exist (`create_secret`, or the manifest path in `setup-secret`). CLI fallback:
 
 ```bash
 cpln identity create --name my-app-identity --gvc my-gvc --org my-org
@@ -302,13 +302,12 @@ Kinds without clone (identity, volumeset, domain, agent): `get -o yaml-slim`, ed
 ```bash
 cpln logs '{gvc="my-gvc", workload="my-app"}' --org my-org --tail        # stream logs
 cpln logs '{gvc="my-gvc", workload="my-app"} |= "error"' --org my-org    # filter (LogQL, not a shell pipe)
-cpln workload exec my-app --gvc my-gvc -- ls /app                        # inspect the container filesystem
-cpln workload connect my-app --gvc my-gvc                                # interactive shell
-cpln port-forward my-app 8080:8080 --gvc my-gvc                          # probe locally
 ```
 
-**Cron workloads — query logs per execution, not per workload.** A plain `{gvc=, workload=}` query mixes every past run. Enumerate executions with `cpln workload cron get NAME --gvc GVC`, then scope the LogQL with the `replica` label plus a time window. Full pattern: `logql-observability` skill.
+Then `exec`, `connect`, or `port-forward` into it (see Debugging above).
+
+**Cron workloads:** list executions with `cpln workload cron get NAME --gvc GVC`, then query the logs of one execution, not the whole workload: `logql-observability` skill.
 
 ## Platform rules & integration
 
-Scale-to-zero/autoscaling, production defaults/probes, Template Catalog first, destructive ops, secrets, and firewall rules live in the operating guide and their dedicated skills, not duplicated here. Before authoring any apply YAML / CI manifest / API body, call `get_resource` with `schema: true`. IaC: Terraform (`controlplane-com/cpln` provider), Pulumi (`@pulumiverse/cpln`), K8s Operator (`cpln operator install`). Docs index for agents: https://docs.controlplane.com/llms.txt
+Scaling, probes, templates, destructive ops, secrets, and firewall rules live in the operating guide and their dedicated skills. Before authoring any apply YAML / CI manifest / API body, call `get_resource` with `schema: true`. IaC: Terraform (`controlplane-com/cpln` provider), Pulumi (`@pulumiverse/cpln`), K8s Operator (`cpln operator install`). Docs index for agents: https://docs.controlplane.com/llms.txt

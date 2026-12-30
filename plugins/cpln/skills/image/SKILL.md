@@ -67,7 +67,7 @@ docker buildx build --platform=linux/amd64 -t my-org.registry.cpln.io/my-app:v1.
 docker push my-org.registry.cpln.io/my-app:v1.0
 ```
 
-`docker-login` stores no secret — Docker resolves a live token from `CPLN_TOKEN` or the profile on every call. Daemonless CI builders (kaniko, buildah) can also push straight to the registry — it accepts any OCI client with username the **literal string `<token>`** and a service-account key as password (`gitops-cicd` skill). **All images must be `linux/amd64`**; nothing checks the architecture at push or deploy — a wrong-arch image fails at container start with `exec format error`.
+`docker-login` stores no secret — the helper supplies the CLI's own sign-in on every call. Daemonless CI builders (kaniko, buildah) can also push straight to the registry — it accepts any OCI client with username the **literal string `<token>`** and a service-account key as password (`gitops-cicd` skill). **All images must be `linux/amd64`**; nothing checks the architecture at push or deploy — a wrong-arch image fails at container start with `exec format error`.
 
 ### Buildpacks (local builds only)
 
@@ -120,7 +120,7 @@ For production, prefer immutable tags (commit SHA, semver) or digest pinning; re
 - After a push: `mcp__cpln__get_resource` (kind="image", name="NAME:TAG") — check `digest` and `lastModified`; `mcp__cpln__list_resources` (kind="image") to list.
 - After a workload image change: `mcp__cpln__list_deployments` for per-location readiness; with dynamic tags, inspect `status.resolvedImages` via `mcp__cpln__get_resource` (kind="workload") for `errorMessages` and the resolved digest.
 - After a detached or interrupted remote build: `cpln image get NAME:TAG --org ORG`; the image appears only once the build pushes. `mcp__cpln__get_image_build` reads a build's status and log by id; pass `waitSeconds` to wait for it instead of reading it again and again.
-- CLI fallback (CI/CD): `CPLN_TOKEN` + `cpln image get NAME:TAG --org ORG -o json`.
+- CLI fallback, also in pipelines (`gitops-cicd` skill): `cpln image get NAME:TAG --org ORG -o json`.
 
 ## Troubleshooting
 

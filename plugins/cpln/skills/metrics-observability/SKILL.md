@@ -5,7 +5,7 @@ description: "Workload metrics, PromQL, Grafana, and tracing on Control Plane. U
 
 # Metrics, Tracing & Observability
 
-Control Plane stores every workload's metrics as Prometheus-compatible time series in a managed backend (Mimir), queryable in PromQL through the per-org managed Grafana or the MCP tools. The org is the tenant: it comes from the endpoint path, so there is no `org=` label and no cross-org queries. Two traps dominate. **Series names are short:** memory is `mem_used` / `mem_reserved` / `mem_billable`, not `memory_*`; a `memory_used` query returns nothing, so ground names first with `query_metrics` without a `query`. **Rate-shaped metrics are pre-rated:** `egress`, `requests_per_second`, and the latency buckets are already rated by the platform's recording rules, so you query them bare; wrapping them in `rate()` again returns garbage. Finally, a workload's in-pod `CPLN_TOKEN` cannot authenticate to the metrics endpoint; querying from outside the mesh needs a user or service-account token.
+Control Plane stores every workload's metrics as Prometheus-compatible time series in a managed backend (Mimir), queryable in PromQL through the per-org managed Grafana or the MCP tools. The org is the tenant: it comes from the endpoint path, so there is no `org=` label and no cross-org queries. Two traps dominate. **Series names are short:** memory is `mem_used` / `mem_reserved` / `mem_billable`, not `memory_*`; a `memory_used` query returns nothing, so ground names first with `query_metrics` without a `query`. **Rate-shaped metrics are pre-rated:** `egress`, `requests_per_second`, and the latency buckets are already rated by the platform's recording rules, so you query them bare; wrapping them in `rate()` again returns garbage. Finally, the token injected into a workload cannot authenticate to the metrics endpoint; querying from outside the mesh needs a user or service-account token.
 
 ## Two ways to query
 
@@ -112,7 +112,7 @@ Combined storage of logs, metrics, and traces is charged per GB-month over 100 G
 
 `readMetrics` (org permission, "access usage and performance metrics") gates both the federation endpoint and Grafana data sources. Create a service account and grant it `readMetrics` via policy — the `access-control` skill owns that; here is the metrics-specific wiring.
 
-**Federate into your own Prometheus** — scrape the source org with the service-account token:
+**Federate into your own Prometheus** — scrape the source org with the service-account key, saved in a file only Prometheus can read:
 
 ```yaml
 scrape_configs:
@@ -122,14 +122,14 @@ scrape_configs:
     metrics_path: '/metrics/org/SOURCE_ORG/api/v1/federate'
     params:
       'match[]': ['{__name__=~".+"}']     # narrow the matcher to limit egress
-    authorization: { type: Bearer, credentials: "${CPLN_SERVICE_ACCOUNT_TOKEN}" }
+    authorization: { type: Bearer, credentials_file: /etc/prometheus/cpln-key }
     static_configs:
       - targets: ['metrics.cpln.io']
 ```
 
-**Cross-org Grafana** — in a viewer org's Grafana, add a Prometheus data source with URL `https://metrics.cpln.io/metrics/org/SOURCE_ORG` and a custom HTTP header `authorization` = `Bearer <SOURCE_ORG_SA_TOKEN>`, then **Save & Test**. The community dashboard `grafana.com/dashboards/20378` (Multi-Source Metrics Overview) visualizes several at once.
+**Cross-org Grafana** — in a viewer org's Grafana, add a Prometheus data source with URL `https://metrics.cpln.io/metrics/org/SOURCE_ORG` and a custom HTTP header `authorization` = `Bearer YOUR_SERVICE_ACCOUNT_KEY` (a key of the source org, which the user enters in Grafana), then **Save & Test**. The community dashboard `grafana.com/dashboards/20378` (Multi-Source Metrics Overview) visualizes several at once.
 
-**Token trap:** `metrics.cpln.io` authenticates user and service-account tokens only. A workload's injected `CPLN_TOKEN` does **not** work there even with `readMetrics` on its identity — the metrics proxy forwards only the link headers, never the signed header the in-mesh API path injects (see the `workload` skill). Query from inside a workload with a service-account key.
+**Token trap:** `metrics.cpln.io` authenticates user and service-account tokens only. The token injected into a workload does **not** work there even with `readMetrics` on its identity — the metrics proxy forwards only the link headers, never the signed header the in-mesh API path injects (see the `workload` skill). Query from inside a workload with a service-account key.
 
 ## Autoscaling metric availability
 
@@ -158,6 +158,6 @@ This skill covers only which scaling metrics each workload type allows; for stra
 | `egress`/latency values look tiny or wrong | Pre-rated series wrapped in `rate()` — query `egress` bare, latency via `histogram_quantile(..., request_duration_ms_bucket)` |
 | Custom `metrics` block rejected | `port` is reserved (`9090`/`9091`/`15000`+) or below 80 — use `9100`/`2112` |
 | Custom metrics never appear | Names prefixed `cpln_` are dropped; scrape runs every 30s — allow a cycle |
-| 403 at `metrics.cpln.io` | Principal lacks `readMetrics`, or an in-pod `CPLN_TOKEN` was used — use a user/SA token |
+| 403 at `metrics.cpln.io` | Principal lacks `readMetrics`, or the workload's injected token was used — use a user/SA token |
 | `query_traces` empty | Tracing not enabled on the GVC, sampling too low, or no traffic in the window |
 | Alert never notifies | Rules evaluate but need a contact point — set `defaultAlertEmails` or add one in Grafana (`domain-warnings` also ships paused) |

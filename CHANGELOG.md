@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- Antigravity shows the Control Plane name and logo, and a README before install.
+- Claude shows the plugin as Control Plane, with a description that covers virtual machines, scheduled jobs, AI agents, and managed Kubernetes.
+
+### Changed
+
+- Skills show a placeholder for the service account key instead of reading it from the environment, and the Prometheus example reads it from a file.
+- The session hook prints the core rules directly, without a script.
+
+### Fixed
+
+- Antigravity loads the core rules in every session and reads the whole `cpln` skill.
+- The SVG logos hold only shapes, so the Claude directory accepts them.
+
 ## [2.6.4] - 2026-12-29
 
 ### Changed
