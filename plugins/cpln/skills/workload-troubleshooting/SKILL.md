@@ -103,7 +103,7 @@ Detail: `domain` and `ipset-load-balancing` skills.
 A fix the validator rejects wastes a round trip. Before a resource or option change, check:
 
 - Memory in MiB at most 8 times CPU in millicores; CPU at least 25m; memory at least 32Mi; `minCpu` and `minMemory` never above `cpu` and `memory`.
-- `runAsUser` and `filesystemGroupId` from 1 to 65534.
+- `runAsUser` and `filesystemGroupId` from 1 to 65534, except 1337.
 - `terminationGracePeriodSeconds` at most 900, unless the `cpln/relaxGracePeriodMax` tag is set.
 - `capacityAI` is rejected with `metric: cpu` and with a GPU container.
 - Standard and stateful `minScale: 0` needs `metric: keda`; cron and vm cannot scale to zero.
