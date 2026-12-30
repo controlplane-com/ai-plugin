@@ -84,7 +84,7 @@ Reaching a private VPC / on-prem endpoint is a different mechanism on the **same
 
 - **Cloud block before the cloud account** — register the account first; the link won't resolve otherwise.
 - **Skipping the how-to** — the org-specific account/external IDs and SA email are required and can't be guessed.
-- **Full ARN in AWS `policyRefs`** — use the policy name with an optional `aws::` prefix, no colons.
+- **Full ARN in AWS policyRefs**: write the policy name only, with the prefix `aws::` for an AWS managed policy.
 - **Both `policyRefs` + `roleName` (AWS) or `bindings` + `serviceAccount` (GCP)** — exactly one.
 - **Not checking `status.<provider>.usable`**: verify `true` before linking to the workload (it is never set for a reused `roleName` or `serviceAccount`).
 - **Confusing cloud access with secret access** — cloud access is the identity's `aws`/`gcp`/`azure`/`ngs` block; secret access is a `reveal` policy on a `cpln://secret/` reference (see **setup-secret**).
