@@ -59,7 +59,6 @@ jobs:
           check plugins/cpln/.codex-plugin/plugin.json '.version'
           check plugins/cpln/.cursor-plugin/plugin.json '.version'
           check .cursor-plugin/marketplace.json '.metadata.version'
-          check .cursor-plugin/marketplace.json '.plugins[0].version'
           check plugins/cpln/plugin.json '.version'
           [ "$fail" -eq 0 ] || exit 1
 
@@ -76,7 +75,6 @@ jobs:
             plugins/cpln/.mcp.json \
             plugins/cpln/.cursor-plugin/plugin.json \
             plugins/cpln/.cursor-plugin/mcp.json \
-            plugins/cpln/.claude-mcp.json \
             plugins/cpln/hooks/hooks.json
 
       - name: Extract release notes from CHANGELOG
@@ -126,6 +124,7 @@ jobs:
             printf '\n---\n\n'
             printf '## Update an existing install\n\n'
             printf 'If you already have the plugin installed, use the per-client commands below to pull this release. None of these clients auto-update third-party plugins by default.\n\n'
+            printf 'If you installed v2, when the plugin was named `cpln`, follow [Migrate from v2 to v3](https://github.com/%s#migrate-from-v2-to-v3) instead.\n\n' "$REPO"
             printf '**Claude Code**\n\n'
             printf '```text\n'
             printf '/plugin marketplace update controlplane\n'
@@ -140,20 +139,20 @@ jobs:
             printf '**Antigravity CLI**\n\n'
             printf 'Antigravity has no dedicated update command — reinstall to pull the latest:\n\n'
             printf '```bash\n'
-            printf 'agy plugin uninstall cpln\n'
+            printf 'agy plugin uninstall controlplane\n'
             printf 'agy plugin install https://github.com/%s/plugins/cpln\n' "$REPO"
             printf '```\n\n'
             printf '## First-time install\n\n'
             printf '**Claude Code**\n\n'
             printf '```text\n'
             printf '/plugin marketplace add https://github.com/%s.git\n' "$REPO"
-            printf '/plugin install cpln@controlplane\n'
+            printf '/plugin install controlplane@controlplane\n'
             printf '/reload-plugins\n'
             printf '```\n\n'
             printf '**Codex**\n\n'
             printf '```bash\n'
             printf 'codex plugin marketplace add https://github.com/%s.git\n' "$REPO"
-            printf 'codex plugin add cpln@controlplane\n'
+            printf 'codex plugin add controlplane@controlplane\n'
             printf '```\n\n'
             printf 'Then start a new Codex session to load it.\n\n'
             printf '**Antigravity CLI**\n\n'

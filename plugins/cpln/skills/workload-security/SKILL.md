@@ -104,12 +104,12 @@ For any OIDC provider (Auth0, Firebase, Cognito, Okta), set `issuer` to its issu
 
 | Field | Range | Purpose |
 |---|---|---|
-| `runAsUser` | 1-65534 | UID for all container processes |
-| `filesystemGroupId` | 1-65534 | GID applied to mounted volumes |
+| `runAsUser` | 1-65534, not 1337 | UID for all container processes |
+| `filesystemGroupId` | 1-65534, not 1337 | GID applied to mounted volumes |
 
 Neither has a schema default — unset means the image's user and root/GID 0 for volumes. Set `runAsUser` to a non-root UID for defense in depth; set `filesystemGroupId` so containers can share access to mounted volumes (e.g. volume sets). **Not valid for `type: vm`** (the guest OS owns its own security context).
 
-**Trap — never `runAsUser: 1337`.** That is the mesh proxy's UID. A container running as 1337 is excluded from the Envoy redirect, so it bypasses the mesh entirely — losing mTLS and firewall enforcement and getting *unfiltered* egress.
+**Trap — never run as UID 1337.** That is the mesh proxy's UID; the schema rejects it here, but an image with `USER 1337` still gets it. A container running as 1337 is excluded from the Envoy redirect, so it bypasses the mesh entirely — losing mTLS and firewall enforcement and getting *unfiltered* egress.
 
 ### Workload permissions
 
@@ -170,8 +170,8 @@ Each direct-LB location also gets a public Geo DNS address with latency-based ro
 
 ## Verify
 
-- After any change, wait with `mcp__cpln__list_deployments` and `waitSeconds` until each location reports ready: it surfaces probe failures per location.
-- `mcp__cpln__diagnose_workload` gives the probe/liveness failure reason and message from the newest events; `mcp__cpln__get_workload_logs` shows app-side errors.
+- After any change, wait with `mcp__controlplane__list_deployments` and `waitSeconds` until each location reports ready: it surfaces probe failures per location.
+- `mcp__controlplane__diagnose_workload` gives the probe/liveness failure reason and message from the newest events; `mcp__controlplane__get_workload_logs` shows app-side errors.
 - For JWT, send a request with and without a valid token (expect 401 without) and confirm the `claim_to_headers` header arrives at the workload.
 
 ## Troubleshooting

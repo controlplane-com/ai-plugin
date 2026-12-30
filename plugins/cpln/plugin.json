@@ -1,6 +1,7 @@
 {
-  "name": "cpln",
-  "version": "2.6.4",
+  "name": "controlplane",
+  "displayName": "Control Plane",
+  "version": "3.0.0",
   "description": "Control Plane skills, operating rules, and MCP server for building, deploying, and running containerized apps across AWS, GCP, Azure, Oracle Cloud, and your own hardware.",
   "author": {
     "name": "Control Plane Corporation",
@@ -10,6 +11,7 @@
   "homepage": "https://docs.controlplane.com/ai/plugin",
   "repository": "https://github.com/controlplane-com/ai-plugin",
   "license": "MIT",
+  "logo": "assets/icon-square.png",
   "keywords": [
     "controlplane",
     "cpln",

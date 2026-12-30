@@ -9,7 +9,7 @@ Maps a symptom to its platform-specific cause and a fix the schema accepts. Diag
 
 ## Gather state
 
-`mcp__cpln__diagnose_workload` first: one call reads the deployments, events, and error log lines, matches them against this catalog, and returns the likely cause with its evidence. When it is not conclusive:
+`mcp__controlplane__diagnose_workload` first: one call reads the deployments, events, and error log lines, matches them against this catalog, and returns the likely cause with its evidence. When it is not conclusive:
 
 - `list_deployments`, with `location` for one location in full detail.
 - `get_workload_events` (needs `?toolsets=full`) for event history past the 10 newest events `diagnose_workload` returns: image pulls, crashes, scheduling, probe failures, and `OOMKilled`.
@@ -103,7 +103,7 @@ Detail: `domain` and `ipset-load-balancing` skills.
 A fix the validator rejects wastes a round trip. Before a resource or option change, check:
 
 - Memory in MiB at most 8 times CPU in millicores; CPU at least 25m; memory at least 32Mi; `minCpu` and `minMemory` never above `cpu` and `memory`.
-- `runAsUser` and `filesystemGroupId` from 1 to 65534.
+- `runAsUser` and `filesystemGroupId` from 1 to 65534, except 1337.
 - `terminationGracePeriodSeconds` at most 900, unless the `cpln/relaxGracePeriodMax` tag is set.
 - `capacityAI` is rejected with `metric: cpu` and with a GPU container.
 - Standard and stateful `minScale: 0` needs `metric: keda`; cron and vm cannot scale to zero.

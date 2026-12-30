@@ -5,7 +5,7 @@
   },
   "plugins": [
     {
-      "name": "cpln",
+      "name": "controlplane",
       "source": {
         "source": "local",
         "path": "./plugins/cpln"

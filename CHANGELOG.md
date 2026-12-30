@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-30
+
+### Added
+
+- Antigravity shows the Control Plane name and logo, and a README before install.
+- Claude shows the plugin as Control Plane, with a description that covers virtual machines, scheduled jobs, AI agents, and managed Kubernetes.
+
+### Changed
+
+- The plugin and its MCP server are named `controlplane` instead of `cpln`, so commands start with `/controlplane:`. After you update:
+  - **Claude Code** moves your install when you run `/plugin marketplace update controlplane` and `/reload-plugins`. Sign in again from `/mcp`, and replace `mcp__plugin_cpln_cpln__` with `mcp__plugin_controlplane_controlplane__` in any permission rules.
+  - **Codex**: run `codex plugin marketplace upgrade controlplane`, `codex plugin remove cpln@controlplane`, and `codex plugin add controlplane@controlplane`, in that order. Then run `codex mcp login controlplane` and start a new session.
+  - **Antigravity CLI**: run `agy plugin uninstall cpln`, then install again.
+- Examples in the skills show a placeholder for the service account key, and the Prometheus example reads it from a file.
+- `mk8s-byok` lists managed Kubernetes versions up to `1.37.4`.
+- `workload-security` and `workload-troubleshooting`: `runAsUser` and `filesystemGroupId` reject 1337, the mesh proxy's ID.
+- The session hook prints the core rules directly, without a script.
+
+### Fixed
+
+- Antigravity loads the core rules in every session and reads the whole `cpln` skill.
+- The SVG logos hold only shapes, so the Claude directory accepts them.
+- Cursor loads the core rules once, from the rule file, and its marketplace file matches Cursor's schema.
+
 ## [2.6.4] - 2026-12-29
 
 ### Changed
