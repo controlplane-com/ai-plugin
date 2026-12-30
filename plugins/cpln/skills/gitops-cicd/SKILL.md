@@ -96,7 +96,7 @@ cpln apply --file ./manifests/ --ready
 name: deploy
 on: { push: { branches: [main] } }
 env:
-  # CPLN_TOKEN: the service-account key, from the repository's Actions secrets
+  # Required: add CPLN_TOKEN here, set from the repository's Actions secret that holds the service-account key
   CPLN_ORG: my-org
   CPLN_GVC: my-gvc
 jobs:

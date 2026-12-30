@@ -1,5 +1,5 @@
 ---
-name: cpln-workload-troubleshooter
+name: controlplane-workload-troubleshooter
 description: Use when a Control Plane workload is unhealthy, crashing, not starting, or behaving unexpectedly. Diagnoses image pull errors, secret access failures, firewall blocks, port mismatches, health check failures, resource limits, and container restrictions.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: cpln-k8s-migrator
+name: controlplane-k8s-migrator
 description: Use when migrating from Kubernetes, Docker Compose, or Helm to Control Plane. Picks the right converter, runs it, analyzes what the conversion changed or dropped, provisions the result in dependency order, and verifies the deployment.
 ---
 

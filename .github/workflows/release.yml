@@ -125,6 +125,7 @@ jobs:
             printf '\n---\n\n'
             printf '## Update an existing install\n\n'
             printf 'If you already have the plugin installed, use the per-client commands below to pull this release. None of these clients auto-update third-party plugins by default.\n\n'
+            printf 'If you installed a 2.x release, follow the steps under **What changed** in the [3.0.0 release](https://github.com/%s/releases/tag/v3.0.0) instead: the plugin was named `cpln` then.\n\n' "$REPO"
             printf '**Claude Code**\n\n'
             printf '```text\n'
             printf '/plugin marketplace update controlplane\n'
