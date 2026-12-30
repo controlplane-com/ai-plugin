@@ -2,7 +2,7 @@
   "name": "controlplane",
   "displayName": "Control Plane",
   "version": "3.0.1",
-  "description": "Control Plane skills, operating rules, and MCP server for building, deploying, and running containerized apps across AWS, GCP, Azure, Oracle Cloud, and your own hardware.",
+  "description": "Control Plane is one platform for cloud hosting and DevOps: deploy and run apps, Docker containers, virtual machines, Postgres and other databases, scheduled jobs, AI agents, and managed Kubernetes on AWS, GCP, Azure, Oracle Cloud, and your own infrastructure. Skills, agents, and guardrails for deploying, securing, troubleshooting, and migrating workloads.",
   "author": {
     "name": "Control Plane Corporation",
     "email": "support@controlplane.com",
@@ -22,6 +22,10 @@
     "containers",
     "networking",
     "secret-access",
-    "autoscaling"
+    "autoscaling",
+    "hosting",
+    "docker",
+    "postgres",
+    "devops"
   ]
 }
