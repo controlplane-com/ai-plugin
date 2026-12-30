@@ -23,7 +23,7 @@ Run containerized workloads across AWS, GCP, Azure, OCI, and your own hardware u
 
 ```text
 /plugin marketplace add https://github.com/controlplane-com/ai-plugin.git
-/plugin install cpln@controlplane
+/plugin install controlplane@controlplane
 /reload-plugins
 ```
 
@@ -31,7 +31,7 @@ Or install from a terminal, which an AI agent can run for you, then type `/reloa
 
 ```bash
 claude plugin marketplace add https://github.com/controlplane-com/ai-plugin.git
-claude plugin install cpln@controlplane --scope user
+claude plugin install controlplane@controlplane --scope user
 ```
 
 Update with `/plugin marketplace update controlplane` then `/reload-plugins` (third-party marketplaces don't auto-update unless you enable it in `/plugin` → **Marketplaces**).
@@ -48,10 +48,10 @@ Alternatively, install from [Anthropic's community plugin marketplace](https://g
 
 ```bash
 codex plugin marketplace add https://github.com/controlplane-com/ai-plugin.git
-codex plugin add cpln@controlplane
+codex plugin add controlplane@controlplane
 ```
 
-Start a new Codex session to load it. You can also install `cpln` from `/plugins` inside Codex. The MCP handshake supplies the core rules. Local installations also include optional session hooks, which must be reviewed and trusted in Codex before they run.
+Start a new Codex session to load it. You can also install `controlplane` from `/plugins` inside Codex. The MCP handshake supplies the core rules. Local installations also include optional session hooks, which must be reviewed and trusted in Codex before they run.
 
 Update with `codex plugin marketplace upgrade controlplane`, then restart Codex.
 
@@ -60,6 +60,35 @@ Update with `codex plugin marketplace upgrade controlplane`, then restart Codex.
 Install the plugin with Antigravity CLI (`agy`):
 
 ```bash
+agy plugin install https://github.com/controlplane-com/ai-plugin/plugins/cpln
+```
+
+### Migrate from v2 to v3
+
+Version 3 renames the plugin and its MCP server from `cpln` to `controlplane`. A v2 install keeps working, but it gets no updates until you switch.
+
+**Claude Code** switches when you update, from inside a session as below or with `claude plugin marketplace update controlplane` in a terminal:
+
+```text
+/plugin marketplace update controlplane
+/reload-plugins
+```
+
+Then sign in again from `/mcp`. If you saved permission rules for the plugin's tools, replace `mcp__plugin_cpln_cpln__` with `mcp__plugin_controlplane_controlplane__` in them.
+
+**Codex** needs these commands in this order, then a new session:
+
+```bash
+codex plugin marketplace upgrade controlplane
+codex plugin remove cpln@controlplane
+codex plugin add controlplane@controlplane
+codex mcp login controlplane
+```
+
+**Antigravity CLI** needs a reinstall. Sign in again from `/mcp` afterwards:
+
+```bash
+agy plugin uninstall cpln
 agy plugin install https://github.com/controlplane-com/ai-plugin/plugins/cpln
 ```
 
@@ -84,9 +113,9 @@ The bare URL serves the default `core` tool set. A client that loads tools on de
 
 MCP uses OAuth 2.1 + PKCE. Sign in to let the assistant act on your Control Plane organizations — you choose which orgs it may operate on, and the token is scoped to those orgs and enforced server-side on every call. Sign in again to change the grant. Treat MCP access as production access to the orgs you grant. How to sign in:
 
-- **Claude Code**: run `/mcp`, select `plugin:cpln:cpln`, and choose **Authenticate**, or run `claude mcp login plugin:cpln:cpln` in a terminal.
-- **Codex**: run `codex mcp login cpln`.
-- **Antigravity CLI**: run `/mcp`, select `cpln`, and choose **Authenticate**, then paste the code the browser shows back into Antigravity.
+- **Claude Code**: run `/mcp`, select `plugin:controlplane:controlplane`, and choose **Authenticate**, or run `claude mcp login plugin:controlplane:controlplane` in a terminal.
+- **Codex**: run `codex mcp login controlplane`.
+- **Antigravity CLI**: run `/mcp`, select `controlplane`, and choose **Authenticate**, then paste the code the browser shows back into Antigravity.
 
 ## Environment variables
 
@@ -109,7 +138,7 @@ Ask in natural language — the assistant routes to the right skill or agent:
 - "Provision a production Postgres with HA failover and S3 backups."
 - "Convert this `kustomization.yaml` to Control Plane and apply it to `staging` after I confirm."
 
-Two workflows also have slash commands in Claude Code — `/cpln:troubleshoot WORKLOAD` and `/cpln:migrate-k8s FILE`; in other clients, ask for the same workflows by name.
+Two workflows also have slash commands in Claude Code — `/controlplane:troubleshoot WORKLOAD` and `/controlplane:migrate-k8s FILE`; in other clients, ask for the same workflows by name.
 
 ## What's included
 

@@ -17,7 +17,7 @@ A workload reads a secret only when three things are in place. Miss one and the 
 
 ## Creating and rotating
 
-`mcp__cpln__create_secret` creates secrets without a value passing through the chat, and `mcp__cpln__rotate_secret` rotates them; their descriptions cover both paths. Values Control Plane generates and values the user enters belong in separate secrets. Confirm a secret exists (`get_resource`, kind "secret") before anything references it.
+`mcp__controlplane__create_secret` creates secrets without a value passing through the chat, and `mcp__controlplane__rotate_secret` rotates them; their descriptions cover both paths. Values Control Plane generates and values the user enters belong in separate secrets. Confirm a secret exists (`get_resource`, kind "secret") before anything references it.
 
 ## Wiring access
 

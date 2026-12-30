@@ -11,8 +11,8 @@ A sandbox is a workload in the org's **sandbox GVC**, which runs in one location
 
 | Type | What it is | Tool |
 |:---|:---|:---|
-| **worker** | Holds **sessions**: isolated workspaces that run commands. The server creates and scales workers per identity on its own. | `mcp__cpln__run_session` |
-| **dev** | A cloud IDE (browser IDE and terminal) with a persistent home volume the user works in. | `mcp__cpln__deploy_sandbox` |
+| **worker** | Holds **sessions**: isolated workspaces that run commands. The server creates and scales workers per identity on its own. | `mcp__controlplane__run_session` |
+| **dev** | A cloud IDE (browser IDE and terminal) with a persistent home volume the user works in. | `mcp__controlplane__deploy_sandbox` |
 
 ## The identity is the access
 

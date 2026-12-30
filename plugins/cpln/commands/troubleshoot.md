@@ -6,7 +6,7 @@ argument-hint: "[workload-name] [--gvc gvc-name]"
 
 Diagnose and fix the Control Plane workload the user named.
 
-Use the **cpln-workload-troubleshooter** agent — it loads the `workload-troubleshooting` skill (the full failure catalog) and works read-only first:
+Use the **controlplane-workload-troubleshooter** agent — it loads the `workload-troubleshooting` skill (the full failure catalog) and works read-only first:
 
 1. Gather state — per-location deployments and readiness, events, and logs.
 2. Map the symptom to its root cause: OOMKilled, image pull, secret access, port mismatch, firewall, health probes, resource limits, autoscaling, termination, volumes, service-to-service, or dedicated load balancer.

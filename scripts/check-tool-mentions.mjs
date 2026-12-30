@@ -39,7 +39,7 @@ if (!Array.isArray(manifestFile.removed)) {
 const REMOVED = new Set(manifestFile.removed);
 const TIER = { core: 1, mk8s: 2, full: 3 };
 
-const TOKEN_RE = /\b(?:mcp__cpln__)?([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?:(_\*)|\b)/g;
+const TOKEN_RE = /\b(?:mcp__controlplane__)?([a-z][a-z0-9]*(?:_[a-z0-9]+)+)(?:(_\*)|\b)/g;
 const VERB_PREFIXES = new Set([
   'list', 'get', 'create', 'update', 'delete', 'query', 'reveal', 'export', 'convert', 'install', 'build', 'write',
   'uninstall', 'upgrade', 'rollback', 'browse', 'mount', 'configure', 'search', 'preview', 'set',
@@ -79,7 +79,7 @@ function checkFile(filePath) {
 
       if (tiers.length === 0) {
         const isRemoved = REMOVED.has(token) || (isWildcard && [...REMOVED].some((name) => name.startsWith(`${token}_`)));
-        const looksLikeTool = isRemoved || match[0].startsWith('mcp__cpln__') || VERB_PREFIXES.has(token.split('_')[0]);
+        const looksLikeTool = isRemoved || match[0].startsWith('mcp__controlplane__') || VERB_PREFIXES.has(token.split('_')[0]);
         if (looksLikeTool && !NEGATION_RE.test(line)) {
           offenders.push(`${where}: ${isRemoved ? 'removed' : 'unknown'} tool "${match[0]}": ${line.trim().slice(0, 120)}`);
         }

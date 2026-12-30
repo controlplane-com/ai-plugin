@@ -23,7 +23,6 @@ jq empty \
   plugins/cpln/.mcp.json \
   plugins/cpln/.cursor-plugin/plugin.json \
   plugins/cpln/.cursor-plugin/mcp.json \
-  plugins/cpln/.claude-mcp.json \
   plugins/cpln/hooks/hooks.json
 claude plugin validate .
 agy plugin validate ./plugins/cpln
@@ -56,7 +55,7 @@ This repo follows [Semantic Versioning](https://semver.org/). The version lives 
 | `.claude-plugin/marketplace.json`            | `.plugins[0].version`                         |
 | `plugins/cpln/.codex-plugin/plugin.json`     | `.version`                                    |
 | `plugins/cpln/.cursor-plugin/plugin.json`    | `.version`                                    |
-| `.cursor-plugin/marketplace.json`            | `.metadata.version` and `.plugins[0].version` |
+| `.cursor-plugin/marketplace.json`            | `.metadata.version`                           |
 | `plugins/cpln/plugin.json` (Antigravity CLI) | `.version`                                    |
 
 Pick the bump based on what changed since the last tag:
@@ -116,7 +115,7 @@ Run before releasing:
 - `README.md` install instructions match the published marketplace IDs.
 - No real secrets, service account tokens, or org-specific values in the diff.
 - `plugins/cpln/.mcp.json` uses Codex MCP fields (`url`, `bearer_token_env_var`) and not raw auth headers.
-- `plugins/cpln/.claude-mcp.json` uses Claude Code MCP fields (`type`, `url`, `headers`) with environment interpolation.
+- `mcpServers` in `plugins/cpln/.claude-plugin/plugin.json` uses Claude Code MCP fields (`type`, `url`).
 - `plugins/cpln/mcp_config.json` (Antigravity CLI) uses `serverUrl` for the remote MCP server — not `httpUrl` or `url`.
 - `LICENSE`, `SECURITY.md`, `.env.example`, `.gitignore` are present.
 - `agy plugin validate ./plugins/cpln` is clean (native Antigravity plugin manifest).

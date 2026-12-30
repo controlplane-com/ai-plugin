@@ -9,23 +9,23 @@ Two edge concerns, both built from existing primitives — there is no CDN or ra
 
 ## CDN
 
-The pattern: the CDN proxies your domain and uses the workload's **canonical endpoint** as origin — read it from `status.canonicalEndpoint` or `mcp__cpln__list_deployments`, never construct it. A **workload endpoint** gives precise geo-routing and per-workload failover; a **GVC endpoint** serves one CDN route for many domains or wildcard subdomains, but keeps sending traffic to every location even when that location's workload is down.
+The pattern: the CDN proxies your domain and uses the workload's **canonical endpoint** as origin — read it from `status.canonicalEndpoint` or `mcp__controlplane__list_deployments`, never construct it. A **workload endpoint** gives precise geo-routing and per-workload failover; a **GVC endpoint** serves one CDN route for many domains or wildcard subdomains, but keeps sending traffic to every location even when that location's workload is down.
 
 ### Cloudflare
 
 1. **DNS at Cloudflare:** proxied CNAME (orange cloud on) from your subdomain to the canonical endpoint; SSL/TLS mode **Full (strict)**.
 2. **Origin certificate** (SSL/TLS, then Origin Server; RSA 2048) becomes a Control Plane **TLS secret** — `create_secret` type `tls` with `values: "user"` (the user types the cert and key in the Console), **TLS chain left empty** (the origin cert is self-signed).
-3. **Domain at Control Plane:** `mcp__cpln__create_domain` (CNAME DNS mode), then one `mcp__cpln__update_domain` call: `addPorts` sets the secret as the listener's custom **server certificate** (`tls.serverCertificate.secretLink`) and `addRoutes` routes it to the workload. **The apex domain must be verified before configuring a subdomain.**
+3. **Domain at Control Plane:** `mcp__controlplane__create_domain` (CNAME DNS mode), then one `mcp__controlplane__update_domain` call: `addPorts` sets the secret as the listener's custom **server certificate** (`tls.serverCertificate.secretLink`) and `addRoutes` routes it to the workload. **The apex domain must be verified before configuring a subdomain.**
 
 ### Amazon CloudFront
 
 1. **ACM public certificate in `us-east-1`** (CloudFront requires that region), DNS validation, covering your subdomain or wildcard.
-2. **Distribution:** origin = the workload's canonical endpoint (BYOK: the per-location endpoint from `mcp__cpln__list_deployments`); alternate domain name = your subdomain; attach the ACM cert.
+2. **Distribution:** origin = the workload's canonical endpoint (BYOK: the per-location endpoint from `mcp__controlplane__list_deployments`); alternate domain name = your subdomain; attach the ACM cert.
 3. **DNS:** CNAME your subdomain to the distribution's `*.cloudfront.net` name.
 
 ### Lock out direct access
 
-With a CDN in front, restrict the workload firewall so only CDN traffic reaches it: set `inboundAllowCIDR` to the provider's published ranges ([CloudFront IP ranges](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html)) via `mcp__cpln__update_workload`, and keep the list current. BYOK locations must also admit the ranges in the cluster's ingress security group — the CloudFront list is large, so raise the VPC quota for rules per security group to at least **530**. Details: **firewall-networking**.
+With a CDN in front, restrict the workload firewall so only CDN traffic reaches it: set `inboundAllowCIDR` to the provider's published ranges ([CloudFront IP ranges](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html)) via `mcp__controlplane__update_workload`, and keep the list current. BYOK locations must also admit the ranges in the cluster's ingress security group — the CloudFront list is large, so raise the VPC quota for rules per security group to at least **530**. Details: **firewall-networking**.
 
 ## Rate limiting
 
@@ -33,7 +33,7 @@ Tags on the target workload inject an [Envoy rate-limit filter](https://github.c
 
 ### 1. Deploy the ratelimit stack
 
-The stack is one multi-resource manifest from the [rate limiting guide](https://docs.controlplane.com/guides/rate-limiting): the **ratelimit** workload (`envoyproxy/ratelimit`), a **redis** workload, the **ratelimit-config** opaque secret (the rules), and the identity + policy for secret access. The user downloads and reviews it from the guide before it is applied. Create the GVC with `mcp__cpln__create_gvc`; no MCP tool applies a multi-resource manifest, so the apply uses the CLI:
+The stack is one multi-resource manifest from the [rate limiting guide](https://docs.controlplane.com/guides/rate-limiting): the **ratelimit** workload (`envoyproxy/ratelimit`), a **redis** workload, the **ratelimit-config** opaque secret (the rules), and the identity + policy for secret access. The user downloads and reviews it from the guide before it is applied. Create the GVC with `mcp__controlplane__create_gvc`; no MCP tool applies a multi-resource manifest, so the apply uses the CLI:
 
 ```bash
 cpln apply --file rate-limiting.yaml --org ORG --gvc ratelimit
@@ -60,7 +60,7 @@ After editing, reload the config: `cpln workload force-redeployment ratelimit --
 
 ### 3. Tag the target workload
 
-Set with `mcp__cpln__update_workload` (or at creation):
+Set with `mcp__controlplane__update_workload` (or at creation):
 
 | Tag | Required | Default | Meaning |
 |---|:-:|---|---|
@@ -99,7 +99,7 @@ This buckets per token-and-path **pair** (any values). Add `value:` under a key 
 
 ### Traps (from the filter's actual wiring)
 
-- **Fail-closed:** the filter is configured with `failure_mode_deny: true` and a 1s check timeout — if the ratelimit service is down, unreachable, or the address is wrong, **inbound requests are denied**, not passed through. Verify the ratelimit workload is Ready (`mcp__cpln__list_deployments`) **before** tagging the target, and treat a typo in `cpln/rateLimitAddress` as an outage.
+- **Fail-closed:** the filter is configured with `failure_mode_deny: true` and a 1s check timeout — if the ratelimit service is down, unreachable, or the address is wrong, **inbound requests are denied**, not passed through. Verify the ratelimit workload is Ready (`mcp__controlplane__list_deployments`) **before** tagging the target, and treat a typo in `cpln/rateLimitAddress` as an outage.
 - **Descriptors must be explicit:** the built-in default `authority` produces an empty action list — the filter runs but limits nothing.
 - **Tags are not validated:** these are plain tags interpreted by the platform; a misspelled tag name silently does nothing.
 - The address is resolved by DNS from inside the mesh — use the ratelimit workload's exact canonical endpoint hostname.

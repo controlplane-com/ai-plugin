@@ -61,7 +61,7 @@ spec:
           scheme: https            # display-only (http|tcp|https|ws|wss): sets the URL scheme shown in UI/status
 ```
 
-Set with `mcp__cpln__configure_workload_load_balancer` — it replaces the whole `spec.loadBalancer` block (`remove: true` clears it) and rolls a new deployment (about a minute).
+Set with `mcp__controlplane__configure_workload_load_balancer` — it replaces the whole `spec.loadBalancer` block (`remove: true` clears it) and rolls a new deployment (about a minute).
 
 ### Geo location headers (`spec.loadBalancer.geoLocation`)
 
@@ -73,7 +73,7 @@ Stateful workloads only (rejected for other types, including `vm`), capped by a 
 
 ## Dedicated load balancer (per GVC)
 
-A GVC setting — set with `mcp__cpln__update_gvc` (the `loadBalancer` object is replaced wholesale):
+A GVC setting — set with `mcp__controlplane__update_gvc` (the `loadBalancer` object is replaced wholesale):
 
 ```yaml
 spec:
@@ -92,8 +92,8 @@ Required before domains can use custom ports or the TCP protocol (without it tho
 
 ## Verify
 
-- `mcp__cpln__get_resource` (kind="ipset") — every `status.ipAddresses[].state` is `bound`, and no `status.warning` (cross-link) or `status.error` (provider/quota). Share the `ip` values only once bound.
-- `mcp__cpln__list_deployments` — all locations ready after an LB change; the workload's `status.canonicalEndpoint` reflects the direct-LB scheme and port.
+- `mcp__controlplane__get_resource` (kind="ipset") — every `status.ipAddresses[].state` is `bound`, and no `status.warning` (cross-link) or `status.error` (provider/quota). Share the `ip` values only once bound.
+- `mcp__controlplane__list_deployments` — all locations ready after an LB change; the workload's `status.canonicalEndpoint` reflects the direct-LB scheme and port.
 - CLI fallback (CI/CD): `CPLN_TOKEN` + `cpln ipset get NAME --org ORG -o yaml`.
 
 ## Troubleshooting
