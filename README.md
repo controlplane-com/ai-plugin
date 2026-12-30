@@ -63,6 +63,33 @@ Install the plugin with Antigravity CLI (`agy`):
 agy plugin install https://github.com/controlplane-com/ai-plugin/plugins/cpln
 ```
 
+### Update from 2.x
+
+Version 3.0.0 renamed the plugin and its MCP server from `cpln` to `controlplane`. A 2.x install keeps working, but it gets no updates until you switch.
+
+**Claude Code** switches when you update. Sign in again from `/mcp` afterwards:
+
+```text
+/plugin marketplace update controlplane
+/reload-plugins
+```
+
+**Codex** needs these commands in this order, then a new session:
+
+```bash
+codex plugin marketplace upgrade controlplane
+codex plugin remove cpln@controlplane
+codex plugin add controlplane@controlplane
+codex mcp login controlplane
+```
+
+**Antigravity CLI** needs a reinstall. Sign in again from `/mcp` afterwards:
+
+```bash
+agy plugin uninstall cpln
+agy plugin install https://github.com/controlplane-com/ai-plugin/plugins/cpln
+```
+
 ### Generic MCP client
 
 Point any other MCP client at the hosted server:

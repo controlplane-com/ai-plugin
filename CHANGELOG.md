@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 - The plugin and its MCP server are named `controlplane` instead of `cpln`, so commands start with `/controlplane:`. After you update:
   - **Claude Code** moves your install when you run `/plugin marketplace update controlplane` and `/reload-plugins`. Sign in again from `/mcp`, and replace `mcp__plugin_cpln_cpln__` with `mcp__plugin_controlplane_controlplane__` in any permission rules.
-  - **Codex**: run `codex plugin remove cpln@controlplane`, then `codex plugin add controlplane@controlplane`.
+  - **Codex**: run `codex plugin marketplace upgrade controlplane`, `codex plugin remove cpln@controlplane`, and `codex plugin add controlplane@controlplane`, in that order. Then run `codex mcp login controlplane` and start a new session.
   - **Antigravity CLI**: run `agy plugin uninstall cpln`, then install again.
 - Examples in the skills show a placeholder for the service account key, and the Prometheus example reads it from a file.
 - The session hook prints the core rules directly, without a script.
