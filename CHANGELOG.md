@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-30
+
 ### Changed
 
 - The plugin no longer adds its core rules to every session. The MCP server sends them when it connects, Cursor and Antigravity load them for Control Plane tasks, and the `cpln` and `operating-guide` skills point to them for sessions without the MCP.

@@ -1,7 +1,7 @@
 {
   "name": "controlplane",
   "displayName": "Control Plane",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Control Plane is one platform to deploy and run apps, containers, virtual machines, databases, scheduled jobs, AI agents, and managed Kubernetes on AWS, GCP, Azure, Oracle Cloud, and your own hardware. Skills, agents, and guardrails for deploying, securing, troubleshooting, and migrating workloads.",
   "author": {
     "name": "Control Plane",
