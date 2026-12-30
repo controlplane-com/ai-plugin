@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/rules/cpln-core.md\""
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/rules/controlplane-core.md\""
           }
         ]
       }
