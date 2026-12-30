@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-30
+
 ### Added
 
 - Antigravity shows the Control Plane name and logo, and a README before install.
