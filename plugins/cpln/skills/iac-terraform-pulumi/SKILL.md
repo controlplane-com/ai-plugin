@@ -56,9 +56,9 @@ The hosted terraform-exporter produces provider-correct HCL. Route by what you h
 
 | You have | Use |
 |----------|-----|
-| Existing resource(s) | `mcp__cpln__export_terraform` — a single self link, or bulk by path depth: `/org/ORG` (whole org), `/org/ORG/KIND` (all of a kind), `/org/ORG/gvc/GVC/workload` (all workloads in the GVC) |
-| A YAML/JSON manifest | `mcp__cpln__export_terraform` with `manifest` and `org`: dry-run validated against the API first, so the returned HCL always matches a schema-valid resource; add `gvc` for GVC-scoped kinds (workload, identity, volumeset) |
-| Nothing yet | author the manifest against `mcp__cpln__get_resource` with `schema: true`, then convert it |
+| Existing resource(s) | `mcp__controlplane__export_terraform` — a single self link, or bulk by path depth: `/org/ORG` (whole org), `/org/ORG/KIND` (all of a kind), `/org/ORG/gvc/GVC/workload` (all workloads in the GVC) |
+| A YAML/JSON manifest | `mcp__controlplane__export_terraform` with `manifest` and `org`: dry-run validated against the API first, so the returned HCL always matches a schema-valid resource; add `gvc` for GVC-scoped kinds (workload, identity, volumeset) |
+| Nothing yet | author the manifest against `mcp__controlplane__get_resource` with `schema: true`, then convert it |
 
 Set `generateImports` on any of these to also get ready-to-run `terraform import` commands, one per resource with the IDs prefilled; run them after `terraform init` and before the first `terraform apply`, so apply updates the live resources instead of re-creating them. `includeDependencies` (self link exports only) pulls in referenced resources so the HCL is self-contained.
 
@@ -99,7 +99,7 @@ Each registry page has an Import section with the exact form (composite kinds di
 
 - After an export-and-import, `terraform plan` (or `pulumi preview`) must show zero changes — any diff means the HCL drifted from live state; reconcile before committing.
 - Drift detection is the same command on a schedule: a non-empty plan means an out-of-band edit.
-- After `terraform apply` on a workload, confirm health with `mcp__cpln__list_deployments` or `cpln workload get-deployments WORKLOAD --gvc GVC`.
+- After `terraform apply` on a workload, confirm health with `mcp__controlplane__list_deployments` or `cpln workload get-deployments WORKLOAD --gvc GVC`.
 
 ## Troubleshooting
 

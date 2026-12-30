@@ -26,7 +26,7 @@ Each per-client MCP config points at the hosted server with a profile chosen for
 ## Plugin id vs display name
 
 - Plugin id is **`controlplane`**: the `name` field in every plugin manifest and marketplace entry. Never change it: every install and slug depends on it. The `renames` map in `.claude-plugin/marketplace.json` moves Claude Code installs of the former id `cpln`, so keep that entry.
-- The folder stays `plugins/cpln` and the MCP server key stays `cpln`: install URLs, the hosted MCP server, and the `mcp__cpln__` tool prefix depend on them.
+- The MCP server key in every client config is `controlplane` too, which gives the `mcp__controlplane__` tool prefix. The folder stays `plugins/cpln`: install URLs and the hosted MCP server read that path.
 - Brand name is **"Control Plane"** — appears in Codex `interface.displayName` + `interface.developerName`, every manifest's `description`, every `author.name`, and the marketplace id (`controlplane`).
 - The two are separate fields by design (like `aws` vs "Amazon Web Services").
 
@@ -46,7 +46,7 @@ Skills and commands use bare names because the plugin namespace (`controlplane:`
 - Frontmatter on skills, agents, commands: `name` and `description` only. Do not add `version:` — Claude/Codex/Cursor/Antigravity ignore it.
 - Skill `description` budget: ≤ ~220 characters (≤ ~270 for the primary `workload` skill). One "what it is" sentence plus a "Use when the user asks about…" trigger-keyword list — no trailing "Covers…" sentence, no MCP tool names. Clients cap the per-session skill listing (Claude Code: ~1% of context); over-budget descriptions get truncated to bare names, which kills intent routing.
 - YAML placeholders in examples use uppercase: `WORKLOAD`, `GVC`, `ORG`.
-- MCP tool names in Claude examples use the `mcp__cpln__` prefix; Codex/Antigravity use the bare name.
+- MCP tool names in Claude examples use the `mcp__controlplane__` prefix; Codex/Antigravity use the bare name.
 
 ## Local development
 

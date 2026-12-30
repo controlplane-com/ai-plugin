@@ -118,12 +118,12 @@ Release-name rules, `--history-limit`, OCI charts, and `--wait` are general helm
 
 ## Exporting to Terraform / IaC
 
-When the target is Infrastructure-as-Code rather than live resources, turn the converted Control Plane YAML into HCL with `mcp__cpln__export_terraform` and its `manifest` (dry-run validated against the API first, so the HCL always matches a schema-valid resource), or capture already-created resources with the same tool from their self links. The `iac-terraform-pulumi` skill owns the full Terraform/Pulumi story, including `terraform import`.
+When the target is Infrastructure-as-Code rather than live resources, turn the converted Control Plane YAML into HCL with `mcp__controlplane__export_terraform` and its `manifest` (dry-run validated against the API first, so the HCL always matches a schema-valid resource), or capture already-created resources with the same tool from their self links. The `iac-terraform-pulumi` skill owns the full Terraform/Pulumi story, including `terraform import`.
 
 ## Verify
 
 - After `cpln convert`: confirm each workload's derived type, scaling (`maxScale` raised where needed), port protocols (gRPC/HTTP2), ingress-to-domain routes, and that any `{{GVC}}` placeholder is replaced.
-- After create/apply: `cpln apply -f cpln.yaml --ready`, or wait with `mcp__cpln__list_deployments` and `waitSeconds` until each workload reports ready. Pair every mutation with a read.
+- After create/apply: `cpln apply -f cpln.yaml --ready`, or wait with `mcp__controlplane__list_deployments` and `waitSeconds` until each workload reports ready. Pair every mutation with a read.
 
 ## Troubleshooting
 

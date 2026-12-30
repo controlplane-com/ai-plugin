@@ -84,9 +84,9 @@ The bare URL serves the default `core` tool set. A client that loads tools on de
 
 MCP uses OAuth 2.1 + PKCE. Sign in to let the assistant act on your Control Plane organizations — you choose which orgs it may operate on, and the token is scoped to those orgs and enforced server-side on every call. Sign in again to change the grant. Treat MCP access as production access to the orgs you grant. How to sign in:
 
-- **Claude Code**: run `/mcp`, select `plugin:controlplane:cpln`, and choose **Authenticate**, or run `claude mcp login plugin:controlplane:cpln` in a terminal.
-- **Codex**: run `codex mcp login cpln`.
-- **Antigravity CLI**: run `/mcp`, select `cpln`, and choose **Authenticate**, then paste the code the browser shows back into Antigravity.
+- **Claude Code**: run `/mcp`, select `plugin:controlplane:controlplane`, and choose **Authenticate**, or run `claude mcp login plugin:controlplane:controlplane` in a terminal.
+- **Codex**: run `codex mcp login controlplane`.
+- **Antigravity CLI**: run `/mcp`, select `controlplane`, and choose **Authenticate**, then paste the code the browser shows back into Antigravity.
 
 ## Environment variables
 

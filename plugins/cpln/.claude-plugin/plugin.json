@@ -26,7 +26,7 @@
     "autoscaling"
   ],
   "mcpServers": {
-    "cpln": {
+    "controlplane": {
       "type": "http",
       "url": "https://mcp.cpln.io/mcp?toolsets=full&skills=plugin"
     }

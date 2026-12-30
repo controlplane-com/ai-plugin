@@ -7,7 +7,7 @@ description: "Audit trail and compliance on Control Plane. Use when the user ask
 
 > **Tool availability:** `create_audit_context`, `edit_audit_context`, and `get_permissions` need `?toolsets=full`.
 
-Every mutation on every Control Plane resource — via Console, CLI, API, Terraform, Pulumi, or MCP — is recorded automatically in an append-only, tamper-proof audit trail; nothing to configure. Most tasks are answering **"who changed what, when"** with `mcp__cpln__query_audit_events`. Custom audit contexts exist for one purpose only: letting your own workloads write their own audit events.
+Every mutation on every Control Plane resource — via Console, CLI, API, Terraform, Pulumi, or MCP — is recorded automatically in an append-only, tamper-proof audit trail; nothing to configure. Most tasks are answering **"who changed what, when"** with `mcp__controlplane__query_audit_events`. Custom audit contexts exist for one purpose only: letting your own workloads write their own audit events.
 
 ## The model
 
@@ -71,17 +71,17 @@ Flags: `--since` (default `7d`; mutually exclusive with `--from`/`--to`), `--fro
 
 ## Managing audit contexts
 
-- **Create:** `mcp__cpln__create_audit_context` (`name`; `description` defaults to the name; `tags`). CLI: `cpln auditctx create --name my-app-audit --org my-org`.
-- **Read:** `mcp__cpln__list_resources` (kind="auditctx") / `mcp__cpln__get_resource` (kind="auditctx").
-- **Edit:** `mcp__cpln__edit_audit_context` — description and tags only; `origin` is immutable; the built-in `cpln` context rejects edits. CLI: `cpln auditctx update my-app-audit --set description="..."`.
+- **Create:** `mcp__controlplane__create_audit_context` (`name`; `description` defaults to the name; `tags`). CLI: `cpln auditctx create --name my-app-audit --org my-org`.
+- **Read:** `mcp__controlplane__list_resources` (kind="auditctx") / `mcp__controlplane__get_resource` (kind="auditctx").
+- **Edit:** `mcp__controlplane__edit_audit_context` — description and tags only; `origin` is immutable; the built-in `cpln` context rejects edits. CLI: `cpln auditctx update my-app-audit --set description="..."`.
 - **Delete:** impossible by design (see The model) — don't promise it.
 
 ## Writing events from a workload
 
-1. **Create a context** — `mcp__cpln__create_audit_context`.
-2. **Create an identity** — `mcp__cpln__create_identity`.
-3. **Grant `writeAudit`** — `mcp__cpln__create_policy` with `targetKind: auditctx`, the context in `targetLinks`, and a binding of `writeAudit` to the identity (binding shape: **access-control** skill).
-4. **Attach the identity** to the workload via `spec.identityLink` — `mcp__cpln__update_workload`.
+1. **Create a context** — `mcp__controlplane__create_audit_context`.
+2. **Create an identity** — `mcp__controlplane__create_identity`.
+3. **Grant `writeAudit`** — `mcp__controlplane__create_policy` with `targetKind: auditctx`, the context in `targetLinks`, and a binding of `writeAudit` to the identity (binding shape: **access-control** skill).
+4. **Attach the identity** to the workload via `spec.identityLink` — `mcp__controlplane__update_workload`.
 5. **POST from inside the container:**
 
 ```bash
@@ -96,7 +96,7 @@ curl -H "Content-Type: application/json" \
 
 ## Permissions (kind `auditctx`)
 
-`create`, `edit`, `view`, `manage`, and the two that matter: **`readAudit`** (query events) and **`writeAudit`** (post events) — both distinct from `view`, which only reads the context resource itself. `manage` implies all; `edit`, `readAudit`, and `writeAudit` each imply `view`. Confirm with `mcp__cpln__get_permissions` (`kind: auditctx`).
+`create`, `edit`, `view`, `manage`, and the two that matter: **`readAudit`** (query events) and **`writeAudit`** (post events) — both distinct from `view`, which only reads the context resource itself. `manage` implies all; `edit`, `readAudit`, and `writeAudit` each imply `view`. Confirm with `mcp__controlplane__get_permissions` (`kind: auditctx`).
 
 ## Compliance
 

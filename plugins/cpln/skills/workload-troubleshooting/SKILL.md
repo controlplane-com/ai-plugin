@@ -9,7 +9,7 @@ Maps a symptom to its platform-specific cause and a fix the schema accepts. Diag
 
 ## Gather state
 
-`mcp__cpln__diagnose_workload` first: one call reads the deployments, events, and error log lines, matches them against this catalog, and returns the likely cause with its evidence. When it is not conclusive:
+`mcp__controlplane__diagnose_workload` first: one call reads the deployments, events, and error log lines, matches them against this catalog, and returns the likely cause with its evidence. When it is not conclusive:
 
 - `list_deployments`, with `location` for one location in full detail.
 - `get_workload_events` (needs `?toolsets=full`) for event history past the 10 newest events `diagnose_workload` returns: image pulls, crashes, scheduling, probe failures, and `OOMKilled`.

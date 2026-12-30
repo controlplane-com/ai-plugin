@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "cpln": {
+    "controlplane": {
       "url": "https://mcp.cpln.io/mcp?toolsets=full&skills=plugin"
     }
   }

@@ -29,7 +29,7 @@ cpln org create --name ORG --accountId BILLING_ACCOUNT_ID \
 
 ## Org-wide settings
 
-Read with `mcp__cpln__get_resource` (kind `org`); change with `mcp__cpln__update_org` (a merge/PATCH — pass only the blocks you change). Settings apply to every member and workload.
+Read with `mcp__controlplane__get_resource` (kind `org`); change with `mcp__controlplane__update_org` (a merge/PATCH — pass only the blocks you change). Settings apply to every member and workload.
 
 | Spec block | Set via `update_org`? | Notes |
 |:---|:---|:---|
@@ -40,8 +40,8 @@ Read with `mcp__cpln__get_resource` (kind `org`); change with `mcp__cpln__update
 | `observability.*RetentionDays` | Yes | `logs`/`metrics`/`traces`, 0–3650, **default 30**; `0` turns that stream **off** |
 | `observability.defaultAlertEmails` | Yes | Default Grafana alert recipients |
 | `security.threatDetection` | Yes | Forward detected threats to a syslog target (`enabled` + optional `minimumSeverity` + syslog host/port) |
-| `logging` / `extraLogging` | **No** | Use `mcp__cpln__configure_external_logging` — see **external-logging** |
-| `tracing` | **No** | Escape hatch: `mcp__cpln__get_resource` (kind `org`, `schema: true`), author the block, `cpln apply -f org.yaml` |
+| `logging` / `extraLogging` | **No** | Use `mcp__controlplane__configure_external_logging` — see **external-logging** |
+| `tracing` | **No** | Escape hatch: `mcp__controlplane__get_resource` (kind `org`, `schema: true`), author the block, `cpln apply -f org.yaml` |
 
 ## Billing
 
@@ -53,15 +53,15 @@ Billing accounts (invoices, payment methods, spend alerts, org creation) are man
 | `billing_viewer` | Read-only billing access |
 | `org_creator` | Create orgs under the account |
 
-**Prices**, only when the user asks: `mcp__cpln__get_pricing` returns the list prices, a monthly estimate for the sizes and replicas given, and with `spend: true` the org's charges this month and the projected month total at its account's own rates (needs `readMetrics` on the org, or a billing role).
+**Prices**, only when the user asks: `mcp__controlplane__get_pricing` returns the list prices, a monthly estimate for the sizes and replicas given, and with `spend: true` the org's charges this month and the projected month total at its account's own rates (needs `readMetrics` on the org, or a billing role).
 
 ## Users
 
-**Invite** with `mcp__cpln__invite_user_to_org` (`email` required, `groupName` optional) or `cpln user invite --email EMAIL --group GROUP`. The user gets an onboarding email; **pending invites are viewable/cancellable only in the Console** (Users, then Pending Invites) — no MCP/CLI list exists. Up to 10 invites per API request; the Console also bulk-invites from a CSV.
+**Invite** with `mcp__controlplane__invite_user_to_org` (`email` required, `groupName` optional) or `cpln user invite --email EMAIL --group GROUP`. The user gets an onboarding email; **pending invites are viewable/cancellable only in the Console** (Users, then Pending Invites) — no MCP/CLI list exists. Up to 10 invites per API request; the Console also bulk-invites from a CSV.
 
-> **A group chosen at invite time is applied only when the user accepts** — not immediately, and the invite still succeeds if the group can't be set. To place someone in a group right away, or fix one that didn't stick, use `mcp__cpln__edit_group`.
+> **A group chosen at invite time is applied only when the user accepts** — not immediately, and the invite still succeeds if the group can't be set. To place someone in a group right away, or fix one that didn't stick, use `mcp__controlplane__edit_group`.
 
-Read/delete users with the generic tools (no typed read tool): `mcp__cpln__get_resource` / `list_resources` / `delete_resource` (kind `user`), or `cpln user get` / `cpln user delete EMAIL`. Tags have no typed tool — use `cpln user update EMAIL --set tags.key=value`. Deleting a user is destructive: check their group memberships and policy bindings first.
+Read/delete users with the generic tools (no typed read tool): `mcp__controlplane__get_resource` / `list_resources` / `delete_resource` (kind `user`), or `cpln user get` / `cpln user delete EMAIL`. Tags have no typed tool — use `cpln user update EMAIL --set tags.key=value`. Deleting a user is destructive: check their group memberships and policy bindings first.
 
 **User permissions** (for policies):
 
@@ -76,9 +76,9 @@ Read/delete users with the generic tools (no typed read tool): `mcp__cpln__get_r
 
 ## Groups & service accounts
 
-Groups aggregate **users and service accounts only** (member links `//user/EMAIL`, `//serviceaccount/NAME`; max 200). `mcp__cpln__edit_group` is the **single** mutation tool — it edits description/tags and adds/removes members; there is no separate add-member tool. Dynamic membership (`memberQuery`, `identityMatcher`) and policy mechanics live in **access-control**.
+Groups aggregate **users and service accounts only** (member links `//user/EMAIL`, `//serviceaccount/NAME`; max 200). `mcp__controlplane__edit_group` is the **single** mutation tool — it edits description/tags and adds/removes members; there is no separate add-member tool. Dynamic membership (`memberQuery`, `identityMatcher`) and policy mechanics live in **access-control**.
 
-Service-account **names are immutable** (rename = delete + recreate, which invalidates every key). `mcp__cpln__add_key_to_service_account` creates the SA if absent (`serviceAccountName`, optional `keyDescription` ≤250 chars and `groupName`) and returns the Console keys page, where the user adds the key and sees it **once**; the value never passes through the chat. CLI fallback: `cpln serviceaccount create --name NAME` then `cpln serviceaccount add-key NAME --description "..."` (the CLI does **not** auto-create the SA; `--description` is required).
+Service-account **names are immutable** (rename = delete + recreate, which invalidates every key). `mcp__controlplane__add_key_to_service_account` creates the SA if absent (`serviceAccountName`, optional `keyDescription` ≤250 chars and `groupName`) and returns the Console keys page, where the user adds the key and sees it **once**; the value never passes through the chat. CLI fallback: `cpln serviceaccount create --name NAME` then `cpln serviceaccount add-key NAME --description "..."` (the CLI does **not** auto-create the SA; `--description` is required).
 
 ## Profiles, tokens & auth
 
@@ -99,7 +99,7 @@ REST/API calls use `Authorization: Bearer TOKEN` against `https://api.cpln.io`, 
 
 ## SSO / SAML
 
-The Console signs in via **Google, GitHub, Microsoft, and SAML** (Firebase-backed). Each user gets a built-in `firebase/sign_in_provider` tag set automatically from the provider used. After sign-in, access is governed entirely by group membership and policies — wire users in with `mcp__cpln__edit_group`, `mcp__cpln__create_policy`, and `mcp__cpln__invite_user_to_org`.
+The Console signs in via **Google, GitHub, Microsoft, and SAML** (Firebase-backed). Each user gets a built-in `firebase/sign_in_provider` tag set automatically from the provider used. After sign-in, access is governed entirely by group membership and policies — wire users in with `mcp__controlplane__edit_group`, `mcp__controlplane__create_policy`, and `mcp__controlplane__invite_user_to_org`.
 
 `authConfig.allowedProviders`, `samlOnly` and `domainAutoMembers` are set with `update_org`, but **turning SAML on (IdP/provider setup) is support-gated** — email support@controlplane.com or ping support on Slack; there is no self-serve tool. The Service Provider metadata you give your IdP (Entity ID, ACS/callback URL) is shown on the Console SAML setup screen — read the exact values there rather than hard-coding them.
 

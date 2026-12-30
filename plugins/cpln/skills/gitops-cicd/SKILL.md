@@ -5,7 +5,7 @@ description: "Sets up CI/CD pipelines and GitOps for Control Plane. Use when the
 
 # GitOps & CI/CD
 
-In pipelines the **CLI is the primary interface**: authenticate with a service-account key stored as a masked pipeline variable (no profile needed), push an image, `cpln apply --ready` the manifests. MCP tools do the work around the pipeline: `mcp__cpln__get_resource` with `schema: true` before authoring manifests, `mcp__cpln__list_deployments` to confirm a deploy landed. The usual failure is image builds: `cpln image build` runs the build **locally through Docker**, so a runner without a daemon needs a different flow (a daemonless builder, or `--remote` to build on Control Plane). Pick by runner capability, not by habit.
+In pipelines the **CLI is the primary interface**: authenticate with a service-account key stored as a masked pipeline variable (no profile needed), push an image, `cpln apply --ready` the manifests. MCP tools do the work around the pipeline: `mcp__controlplane__get_resource` with `schema: true` before authoring manifests, `mcp__controlplane__list_deployments` to confirm a deploy landed. The usual failure is image builds: `cpln image build` runs the build **locally through Docker**, so a runner without a daemon needs a different flow (a daemonless builder, or `--remote` to build on Control Plane). Pick by runner capability, not by habit.
 
 ## Service-account authentication
 
@@ -14,9 +14,9 @@ cpln serviceaccount create --name ci-deployer --org ORG
 cpln serviceaccount add-key ci-deployer --description "ci key" --org ORG   # --description is required
 ```
 
-The JSON response's `key` value is the credential — keep it on the user's machine and store it as a masked/secret variable in the CI platform; never paste it into chat. MCP: `mcp__cpln__add_key_to_service_account` (needs `?toolsets=full`) creates the service account if it is missing and returns a Console link where the user creates the key privately.
+The JSON response's `key` value is the credential — keep it on the user's machine and store it as a masked/secret variable in the CI platform; never paste it into chat. MCP: `mcp__controlplane__add_key_to_service_account` (needs `?toolsets=full`) creates the service account if it is missing and returns a Console link where the user creates the key privately.
 
-Grant least privilege (`access-control` skill): pushing images needs `create` on the `image` kind; `cpln apply` needs create/edit on every kind the manifests contain. `cpln group add-member superusers --serviceaccount ci-deployer` works but grants full org access; prefer a scoped policy (`mcp__cpln__create_policy`).
+Grant least privilege (`access-control` skill): pushing images needs `create` on the `image` kind; `cpln apply` needs create/edit on every kind the manifests contain. `cpln group add-member superusers --serviceaccount ci-deployer` works but grants full org access; prefer a scoped policy (`mcp__controlplane__create_policy`).
 
 Set in the platform's variable settings, never inline in scripts:
 
@@ -76,7 +76,7 @@ On GitHub, `docker/login-action` + `docker/build-push-action` also work with the
 
 ## Applying manifests
 
-Author YAML against the real shape first: `mcp__cpln__get_resource` with `schema: true` for each kind. The pipeline then runs:
+Author YAML against the real shape first: `mcp__controlplane__get_resource` with `schema: true` for each kind. The pipeline then runs:
 
 ```bash
 cpln apply --file ./manifests/ --ready
@@ -118,7 +118,7 @@ Official starter repos (CLI): [GitHub Actions](https://github.com/controlplane-c
 ## Verify
 
 - In-pipeline: the `cpln apply --ready` exit code is the deploy gate.
-- Out-of-band: `mcp__cpln__list_deployments` for per-location readiness, `mcp__cpln__get_resource` (kind="image") to confirm the push landed. A workload that never goes ready: `mcp__cpln__diagnose_workload`.
+- Out-of-band: `mcp__controlplane__list_deployments` for per-location readiness, `mcp__controlplane__get_resource` (kind="image") to confirm the push landed. A workload that never goes ready: `mcp__controlplane__diagnose_workload`.
 
 ## Troubleshooting
 
@@ -134,5 +134,5 @@ Official starter repos (CLI): [GitHub Actions](https://github.com/controlplane-c
 | `cpln apply` 403 on one kind | Service-account policy doesn't cover that kind — grant per-kind create/edit |
 | Apply aborts: `--gvc option ... does not match the gvc value` | Inline `gvc:` in a manifest disagrees with `--gvc`/`CPLN_GVC` |
 | Pipeline pushed, workload kept the old code | Same tag re-pushed — use unique tags, `supportDynamicTags`, or `cpln workload force-redeployment` |
-| `--ready` exits non-zero after ~5 min | Workload never became ready — check `mcp__cpln__list_deployments` and workload events |
+| `--ready` exits non-zero after ~5 min | Workload never became ready — check `mcp__controlplane__list_deployments` and workload events |
 | `exec format error` at runtime | Image isn't `linux/amd64` (`image` skill) |
