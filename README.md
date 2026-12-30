@@ -51,7 +51,7 @@ codex plugin marketplace add https://github.com/controlplane-com/ai-plugin.git
 codex plugin add controlplane@controlplane
 ```
 
-Start a new Codex session to load it. You can also install `controlplane` from `/plugins` inside Codex. The MCP handshake supplies the core rules. Local installations also include optional session hooks, which must be reviewed and trusted in Codex before they run.
+Start a new Codex session to load it. You can also install `controlplane` from `/plugins` inside Codex. The MCP server supplies the core rules when it connects.
 
 Update with `codex plugin marketplace upgrade controlplane`, then restart Codex.
 
@@ -144,7 +144,7 @@ Two workflows also have slash commands in Claude Code — `/controlplane:trouble
 
 - Domain skills across CLI usage, access control, autoscaling, networking, observability, migration, templates, stateful storage, and security.
 - Two guided agents: workload troubleshooting and Kubernetes / Compose / Helm migration.
-- A short always-on rule set the assistant applies in every session, with the full operating guide as a skill read on demand.
+- A short set of core rules for Control Plane tasks, with the full operating guide as a skill read on demand.
 - Pre-configured access to the hosted Control Plane MCP server.
 
 ## Security

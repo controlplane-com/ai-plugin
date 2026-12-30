@@ -1,7 +1,7 @@
 ---
-description: Control Plane core rules for AI agents, loaded in every session. Resource model, where things go, tools first, destructive approval, workload defaults, secrets, and untrusted data.
-alwaysApply: true
-trigger: always_on
+description: Core rules for any Control Plane or cpln task. Load before the first Control Plane step. Resource model, where things go, tools first, destructive approval, workload defaults, secrets, and untrusted data.
+alwaysApply: false
+trigger: model_decision
 ---
 
 **Model**: org → `gvc` (locations; a workload runs in all) → `workload`. Org-wide: secrets, domains, policies, images, agents; gvc-scoped: workloads, identities, volume sets. Not Kubernetes: no namespaces/ingress; canary via routes.

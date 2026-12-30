@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin no longer adds its core rules to every session. The MCP server sends them when it connects, Cursor and Antigravity load them for Control Plane tasks, and the `cpln` and `operating-guide` skills point to them for sessions without the MCP.
+
+### Removed
+
+- The `SessionStart` hook, so Codex no longer asks you to trust one.
+
 ## [3.0.0] - 2026-12-30
 
 ### Added
