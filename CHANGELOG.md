@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-31
+
+### Changed
+
+- Every listing describes the whole platform: apps, containers, virtual machines, databases, scheduled jobs, AI agents, and managed Kubernetes.
+
+### Removed
+
+- The community marketplace install option from the README, because it installs version 2.2.3.
+
 ## [3.0.1] - 2026-12-30
 
 ### Changed

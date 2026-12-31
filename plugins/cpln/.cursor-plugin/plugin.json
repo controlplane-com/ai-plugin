@@ -1,7 +1,7 @@
 {
   "name": "controlplane",
-  "version": "3.0.1",
-  "description": "Control Plane — hybrid multi-cloud platform. Skills, agents, and guardrails for deploying workloads, configuring secret access and networking, troubleshooting, and migrating from Kubernetes across AWS, GCP, Azure, and private clouds.",
+  "version": "3.0.2",
+  "description": "Control Plane is one platform for cloud hosting and DevOps: deploy and run apps, Docker containers, virtual machines, Postgres and other databases, scheduled jobs, AI agents, and managed Kubernetes on AWS, GCP, Azure, Oracle Cloud, and your own infrastructure. Skills, agents, and guardrails for deploying, securing, troubleshooting, and migrating workloads.",
   "author": {
     "name": "Control Plane",
     "email": "support@controlplane.com"
@@ -19,7 +19,11 @@
     "containers",
     "networking",
     "secret-access",
-    "autoscaling"
+    "autoscaling",
+    "hosting",
+    "docker",
+    "postgres",
+    "devops"
   ],
   "logo": "assets/logo.svg",
   "rules": "rules/",
