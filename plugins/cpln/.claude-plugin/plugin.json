@@ -8,7 +8,10 @@
     "email": "support@controlplane.com",
     "url": "https://controlplane.com"
   },
+  "icon": "./assets/icon-square.png",
   "homepage": "https://docs.controlplane.com/ai/plugin",
+  "documentationUrl": "https://docs.controlplane.com/ai/plugin",
+  "supportUrl": "https://controlplane.com/contactus",
   "privacyPolicyUrl": "https://controlplane.com/privacy-policy",
   "termsOfServiceUrl": "https://controlplane.com/terms-of-use",
   "repository": "https://github.com/controlplane-com/ai-plugin",
