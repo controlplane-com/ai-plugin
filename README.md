@@ -101,6 +101,23 @@ Point any other MCP client at the hosted server:
 
 The bare URL serves the default `core` tool set. A client that loads tools on demand can add `?toolsets=full` for every tool.
 
+### Agent Foundation (a13n)
+
+Control Plane is listed as a built-in remote MCP preset in [Agent Foundation (`a13n`)](https://a13n.dev/integrations/#control-plane). In **Harness UI**, save the following YAML configuration and complete OAuth sign-in:
+
+```yaml
+schema_version: "2"
+kind: mcp_server
+id: mcp-control-plane
+name: Control Plane
+transport:
+  url: https://mcp.cpln.io/mcp
+  oauth:
+    registration: dcr
+```
+
+In **Service Console**, add `https://mcp.cpln.io/mcp` as a remote HTTP MCP server with OAuth.
+
 ## Authentication
 
 MCP uses OAuth 2.1 + PKCE. Sign in to let the assistant act on your Control Plane organizations — you choose which orgs it may operate on, and the token is scoped to those orgs and enforced server-side on every call. Sign in again to change the grant. Treat MCP access as production access to the orgs you grant. How to sign in:
