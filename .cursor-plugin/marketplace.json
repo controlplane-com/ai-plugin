@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Control Plane plugins for Cursor — multi-cloud workload deployment, networking, troubleshooting.",
-    "version": "3.0.2"
+    "version": "3.0.3"
   },
   "plugins": [
     {

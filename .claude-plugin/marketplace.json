@@ -10,7 +10,7 @@
       "name": "controlplane",
       "source": "./plugins/cpln",
       "description": "Control Plane AI workflows, skills, guardrails, and MCP configuration.",
-      "version": "3.0.2",
+      "version": "3.0.3",
       "author": {
         "name": "Control Plane",
         "email": "support@controlplane.com",
